@@ -1,0 +1,32 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Add Session — SARMVIA{% endblock %}
+{% block page_title %}Add Session{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">New Academic Session</div>
+  <a href="{{ url_for('admin.sessions') }}" class="btn btn--outline">← Back</a>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Session Details</div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Session Name *</label>
+        <input type="text" name="name" placeholder="e.g. 2024/2025" required>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:20px;">
+      First and Second semesters will be created automatically.
+    </p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--gold">Create Session</button>
+      <a href="{{ url_for('admin.sessions') }}" class="btn btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

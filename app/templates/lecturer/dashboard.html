@@ -1,0 +1,82 @@
+{% extends 'lecturer/base.html' %}
+
+{% block title %}SARMVIA — Lecturer Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">My Courses</div>
+    <div class="stat__value">{{ my_courses|length }}</div>
+    <div class="stat__sub">Assigned this session</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Total Students</div>
+    <div class="stat__value">{{ total_students }}</div>
+    <div class="stat__sub">Across all my courses</div>
+  </div>
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Ungraded</div>
+    <div class="stat__value stat__value--gold">{{ ungraded_count }}</div>
+    <div class="stat__sub">Students awaiting grades</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Current Session</div>
+    <div class="stat__value stat__value--gold" style="font-size:18px;margin-top:8px;">
+      {{ current_session.name if current_session else 'Not Set' }}
+    </div>
+    <div class="stat__sub">
+      {{ current_semester.name + ' Semester' if current_semester else 'No active semester' }}
+    </div>
+  </div>
+</div>
+
+{% if ungraded_count > 0 %}
+<div class="section-card" style="border-color:rgba(201,168,76,0.4);">
+  <div class="section-card__title">⚠ Action Required</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:15px;">
+    You have {{ ungraded_count }} student(s) across your courses that have not been graded yet.
+  </p>
+  <a href="{{ url_for('lecturer.courses') }}" class="btn btn--gold">
+    Go to My Courses
+  </a>
+</div>
+{% endif %}
+
+<div class="section-card">
+  <div class="section-card__title">My Courses This Semester</div>
+  <div class="section-card__underline"></div>
+
+  {% if my_courses %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Credits</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in my_courses %}
+        <tr>
+          <td><span class="badge badge--gold">{{ course.code }}</span></td>
+          <td>{{ course.title }}</td>
+          <td>{{ course.level }}L</td>
+          <td>{{ course.credit_load }}</td>
+          <td>
+            <a href="{{ url_for('lecturer.course_students', course_id=course.id) }}"
+               class="btn btn--outline btn--sm">View Students</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">📚</div>
+    <div class="empty-state__text">No courses assigned yet</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'lecturer/base.html' %}
+
+{% block title %}My Courses — SARMVIA{% endblock %}
+{% block page_title %}My Courses{% endblock %}
+
+{% block content %}
+<div class="section-card">
+  <div class="section-card__title">
+    Course List
+    {% if current_semester %}
+      <span class="badge badge--gold" style="margin-left:8px;">
+        {{ current_semester.name }} Semester
+      </span>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Semester</th>
+          <th>Credits</th><th>Registered</th><th>Graded</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in course_data %}
+        <tr>
+          <td><span class="badge badge--gold">{{ item.course.code }}</span></td>
+          <td>{{ item.course.title }}</td>
+          <td>{{ item.course.level }}L</td>
+          <td>{{ item.course.semester }}</td>
+          <td>{{ item.course.credit_load }}</td>
+          <td>{{ item.registered }}</td>
+          <td>
+            <span class="badge
+              {% if item.graded == item.registered and item.registered > 0 %}badge--success
+              {% elif item.graded > 0 %}badge--gold
+              {% else %}badge--muted{% endif %}">
+              {{ item.graded }}/{{ item.registered }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('lecturer.course_students', course_id=item.course.id) }}"
+               class="btn btn--outline btn--sm">View Students</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="empty-state__icon">📚</div>
+              <div class="empty-state__text">No courses assigned yet</div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

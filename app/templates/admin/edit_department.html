@@ -1,0 +1,37 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Edit Department — SARMVIA{% endblock %}
+{% block page_title %}Edit Department{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">{{ dept.name }}</div>
+  <a href="{{ url_for('admin.departments') }}" class="btn btn--outline">← Back</a>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Department Details</div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Department Name *</label>
+        <input type="text" name="name" value="{{ dept.name }}" required>
+      </div>
+      <div class="form-group">
+        <label>Department Code *</label>
+        <input type="text" name="code" value="{{ dept.code }}" required>
+      </div>
+      <div class="form-group form-group--full">
+        <label>Faculty *</label>
+        <input type="text" name="faculty" value="{{ dept.faculty }}" required>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--gold">Save Changes</button>
+      <a href="{{ url_for('admin.departments') }}" class="btn btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

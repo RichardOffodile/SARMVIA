@@ -1,0 +1,149 @@
+{% extends 'dept_admin/base.html' %}
+
+{% block title %}Result Approval — SARMVIA{% endblock %}
+{% block page_title %}Result Approval{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Ready for Approval</div>
+    <div class="stat__value stat__value--gold">{{ ready|length }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Already Submitted</div>
+    <div class="stat__value">{{ approved|length }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Pending Grading</div>
+    <div class="stat__value" style="color:var(--muted);">{{ not_ready|length }}</div>
+  </div>
+</div>
+
+<!-- READY FOR APPROVAL -->
+<div class="section-card">
+  <div class="section-card__title">✅ Ready for Approval</div>
+  <div class="section-card__underline"></div>
+
+  {% if ready %}
+  <form method="POST" action="{{ url_for('dept_admin.approve_results') }}">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <input type="checkbox" id="selectAll">
+            </th>
+            <th>Name</th><th>Matric No.</th><th>Level</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in ready %}
+          <tr>
+            <td>
+              <input type="checkbox" name="student_ids"
+                     value="{{ student.id }}" class="student-check">
+            </td>
+            <td>{{ student.full_name }}</td>
+            <td>{{ student.matric_number }}</td>
+            <td>{{ student.level }}L</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="form-actions" style="margin-top:15px;">
+      <button type="submit" class="btn btn--gold"
+              onclick="return confirm('Approve selected student results?')">
+        Approve Selected
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">✅</div>
+    <div class="empty-state__text">No students ready for approval yet</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ALREADY SUBMITTED -->
+<div class="section-card">
+  <div class="section-card__title">📋 Submitted for Super Admin Approval</div>
+  <div class="section-card__underline"></div>
+
+  {% if approved %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Matric No.</th><th>Level</th></tr>
+      </thead>
+      <tbody>
+        {% for student in approved %}
+        <tr>
+          <td>{{ student.full_name }}</td>
+          <td>{{ student.matric_number }}</td>
+          <td>{{ student.level }}L</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__text">None submitted yet</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- NOT READY -->
+<div class="section-card">
+  <div class="section-card__title">⏳ Pending Grading</div>
+  <div class="section-card__underline"></div>
+
+  {% if not_ready %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Matric No.</th>
+          <th>Ungraded Courses</th><th>Lecturer(s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in not_ready %}
+        <tr>
+          <td>{{ item.student.full_name }}</td>
+          <td>{{ item.student.matric_number }}</td>
+          <td>
+            {% for course in item.ungraded %}
+              <span class="badge badge--muted" style="margin:2px;">
+                {{ course.course_code }}
+              </span>
+            {% endfor %}
+          </td>
+          <td style="color:var(--muted);">
+            {% for course in item.ungraded %}
+              {{ course.lecturers | join(', ') }}<br>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__text">All students are fully graded</div>
+  </div>
+  {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+  document.getElementById('selectAll').addEventListener('change', function () {
+    document.querySelectorAll('.student-check')
+      .forEach(cb => cb.checked = this.checked);
+  });
+</script>
+{% endblock %}
+{% endblock %}

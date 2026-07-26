@@ -1,0 +1,59 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Edit User — SARMVIA{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">{{ user.full_name }}</div>
+  <a href="{{ url_for('admin.users') }}" class="btn btn--outline">← Back</a>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">User Details</div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" name="full_name" value="{{ user.full_name }}" required>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" name="email" value="{{ user.email }}" required>
+      </div>
+      <div class="form-group">
+        <label>New Password (leave blank to keep current)</label>
+        <input type="password" name="password" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Role *</label>
+        <select name="role" required>
+          <option value="dept_admin" {{ 'selected' if user.role == 'dept_admin' }}>Departmental Admin</option>
+          <option value="lecturer"   {{ 'selected' if user.role == 'lecturer' }}>Lecturer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select name="department_id">
+          <option value="">-- None --</option>
+          {% for dept in departments %}
+            <option value="{{ dept.id }}" {{ 'selected' if user.department_id == dept.id }}>
+              {{ dept.name }} ({{ dept.code }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Staff ID</label>
+        <input type="text" name="staff_id" value="{{ user.staff_id or '' }}">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--gold">Save Changes</button>
+      <a href="{{ url_for('admin.users') }}" class="btn btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

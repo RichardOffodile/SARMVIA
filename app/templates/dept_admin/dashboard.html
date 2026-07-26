@@ -1,0 +1,56 @@
+{% extends 'dept_admin/base.html' %}
+
+{% block title %}SARMVIA — Dept Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">Total Students</div>
+    <div class="stat__value">{{ total_students }}</div>
+    <div class="stat__sub">{{ dept.name }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Active Courses</div>
+    <div class="stat__value">{{ total_courses }}</div>
+    <div class="stat__sub">This department</div>
+  </div>
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Ready for Approval</div>
+    <div class="stat__value stat__value--gold">{{ ready_count }}</div>
+    <div class="stat__sub">Students fully graded</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Current Session</div>
+    <div class="stat__value stat__value--gold" style="font-size:18px;margin-top:8px;">
+      {{ current_session.name if current_session else 'Not Set' }}
+    </div>
+    <div class="stat__sub">
+      {{ current_semester.name + ' Semester' if current_semester else 'No active semester' }}
+    </div>
+  </div>
+</div>
+
+{% if ready_count > 0 %}
+<div class="section-card" style="border-color:rgba(201,168,76,0.4);">
+  <div class="section-card__title">⚠ Action Required</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:15px;">
+    {{ ready_count }} student(s) have all courses graded and are waiting for your approval.
+  </p>
+  <a href="{{ url_for('dept_admin.results') }}" class="btn btn--gold">
+    Go to Result Approval
+  </a>
+</div>
+{% endif %}
+
+<div class="section-card">
+  <div class="section-card__title">Department Overview</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;line-height:1.8;">
+    <strong style="color:var(--gold);">Department:</strong> {{ dept.name }}<br>
+    <strong style="color:var(--gold);">Code:</strong> {{ dept.code }}<br>
+    <strong style="color:var(--gold);">Faculty:</strong> {{ dept.faculty }}
+  </p>
+</div>
+{% endblock %}

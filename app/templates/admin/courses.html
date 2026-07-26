@@ -1,0 +1,62 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Courses — SARMVIA{% endblock %}
+{% block page_title %}Courses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">All Courses (View Only)</div>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Course List</div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Semester</th>
+          <th>Credits</th><th>Department</th><th>Lecturers</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <td><span class="badge badge--gold">{{ course.code }}</span></td>
+          <td>{{ course.title }}</td>
+          <td>{{ course.level }}L</td>
+          <td>{{ course.semester }}</td>
+          <td>{{ course.credit_load }}</td>
+          <td>{{ course.department.name if course.department else '—' }}</td>
+          <td>
+            {% if course.lecturers %}
+              {% for l in course.lecturers %}
+                {{ l.full_name }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            {% else %}
+              <span style="color:var(--danger);">Unassigned</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if course.is_active %}badge--success{% else %}badge--danger{% endif %}">
+              {{ 'Active' if course.is_active else 'Inactive' }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <div class="empty-state__icon">📚</div>
+              <div class="empty-state__text">No courses yet</div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

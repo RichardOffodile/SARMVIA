@@ -1,0 +1,171 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Analytics — SARMVIA{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">Total Students</div>
+    <div class="stat__value">{{ total_students }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Total Lecturers</div>
+    <div class="stat__value">{{ total_lecturers }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Active Courses</div>
+    <div class="stat__value">{{ total_courses }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Total Results</div>
+    <div class="stat__value">{{ grade_distribution.values()|sum }}</div>
+  </div>
+</div>
+
+<!-- GRADE DISTRIBUTION -->
+<div class="section-card">
+  <div class="section-card__title">Grade Distribution</div>
+  <div class="section-card__underline"></div>
+  {% set total_grades = grade_distribution.values()|sum %}
+  <div class="grade-bars">
+    {% for grade, count in grade_distribution.items() %}
+    <div class="grade-bar">
+      <span class="grade-bar__label">{{ grade }}</span>
+      <div class="grade-bar__track">
+        <div class="grade-bar__fill"
+             style="width:{{ ((count / total_grades * 100)|int) if total_grades > 0 else 0 }}%">
+        </div>
+      </div>
+      <span class="grade-bar__count">{{ count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- DEPARTMENT PERFORMANCE -->
+<div class="section-card">
+  <div class="section-card__title">Department Performance</div>
+  <div class="section-card__underline"></div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th><th>Department</th><th>Faculty</th>
+          <th>Students</th><th>Avg CGPA</th>
+          <th>Approved</th><th>Pending</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in dept_performance %}
+        <tr>
+          <td><span class="badge badge--gold">{{ loop.index }}</span></td>
+          <td>{{ item.dept.name }} ({{ item.dept.code }})</td>
+          <td>{{ item.dept.faculty }}</td>
+          <td>{{ item.total_students }}</td>
+          <td><strong style="color:var(--gold);">{{ item.avg_cgpa }}</strong></td>
+          <td><span class="badge badge--success">{{ item.approved_count }}</span></td>
+          <td><span class="badge badge--muted">{{ item.pending_count }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="empty-state__text">No data yet</div>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STUDENT RANKINGS -->
+<div class="section-card">
+  <div class="section-card__title">Student Rankings</div>
+  <div class="section-card__underline"></div>
+
+  <!-- FILTERS -->
+  <form method="GET" action="{{ url_for('admin.analytics') }}" class="filter-bar">
+    <div class="filter-bar__field">
+      <label>Session</label>
+      <select name="session_id">
+        <option value="">All Sessions</option>
+        {% for session in all_sessions %}
+          <option value="{{ session.id }}"
+            {{ 'selected' if filter_session == session.id|string }}>
+            {{ session.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label>Faculty</label>
+      <select name="faculty">
+        <option value="">All Faculties</option>
+        {% for faculty in faculties %}
+          <option value="{{ faculty }}"
+            {{ 'selected' if filter_faculty == faculty }}>
+            {{ faculty }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label>Department</label>
+      <select name="dept_id">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}"
+            {{ 'selected' if filter_dept == dept.id|string }}>
+            {{ dept.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-bar__field">
+      <label>Level</label>
+      <select name="level">
+        <option value="">All Levels</option>
+        {% for lvl in [100, 200, 300, 400, 500] %}
+          <option value="{{ lvl }}"
+            {{ 'selected' if filter_level == lvl|string }}>
+            {{ lvl }}L
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn--gold">Filter</button>
+    <a href="{{ url_for('admin.analytics') }}" class="btn btn--outline">Clear</a>
+  </form>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th><th>Name</th><th>Matric No.</th>
+          <th>Faculty</th><th>Department</th><th>Level</th><th>CGPA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in student_rankings %}
+        <tr>
+          <td><span class="badge badge--gold">{{ loop.index }}</span></td>
+          <td>{{ item.student.full_name }}</td>
+          <td>{{ item.student.matric_number }}</td>
+          <td>{{ item.faculty }}</td>
+          <td>{{ item.dept_name }}</td>
+          <td>{{ item.level }}L</td>
+          <td><strong style="color:var(--gold);">{{ item.cgpa }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="empty-state__text">No student data found</div>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

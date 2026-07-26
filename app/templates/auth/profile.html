@@ -1,0 +1,178 @@
+{% extends base_template %}
+
+{% block title %}My Profile — SARMVIA{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="section-card">
+  <div class="section-card__title">Personal Information</div>
+  <div class="section-card__underline"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Full Name
+      </label>
+      <p style="color:var(--text);font-size:14px;">{{ current_user.full_name }}</p>
+    </div>
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Email Address
+      </label>
+      <p style="color:var(--text);font-size:14px;">{{ current_user.email }}</p>
+    </div>
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Role
+      </label>
+      <p>
+        <span class="badge badge--gold">
+          {{ current_user.role | replace('_', ' ') | title }}
+        </span>
+      </p>
+    </div>
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Department
+      </label>
+      <p style="color:var(--text);font-size:14px;">
+        {{ current_user.department.name if current_user.department else '—' }}
+      </p>
+    </div>
+
+    {% if current_user.role == 'student' %}
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Matric Number
+      </label>
+      <p style="color:var(--text);font-size:14px;">
+        {{ current_user.matric_number or '—' }}
+      </p>
+    </div>
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Level
+      </label>
+      <p style="color:var(--text);font-size:14px;">{{ current_user.level }}L</p>
+    </div>
+    {% endif %}
+
+    {% if current_user.role in ['lecturer', 'dept_admin'] %}
+    <div>
+      <label style="color:var(--gold);font-size:10px;letter-spacing:1.5px;
+                    text-transform:uppercase;display:block;margin-bottom:6px;">
+        Staff ID
+      </label>
+      <p style="color:var(--text);font-size:14px;">
+        {{ current_user.staff_id or '—' }}
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if current_user.role == 'student' %}
+<div class="section-card" style="border-color:rgba(201,168,76,0.4);">
+  <div class="section-card__title">🔐 Login Credentials</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">
+    Use these credentials to log in to SARMVIA.
+    Keep your access code private and do not share it.
+  </p>
+
+  <div style="background:var(--surface2);border:1px solid rgba(201,168,76,0.3);
+              border-radius:8px;padding:25px;text-align:center;position:relative;">
+    <p style="color:var(--muted);font-size:10px;letter-spacing:2px;
+              text-transform:uppercase;margin-bottom:15px;">Your Access Code</p>
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:15px;">
+      <p id="access-code-display"
+         style="color:var(--gold);font-size:28px;font-weight:700;
+                letter-spacing:4px;font-family:monospace;">
+        ••••••••••••
+      </p>
+      <button onclick="toggleCredential('access-code-display', '{{ current_user.access_code }}', this)"
+        style="background:none;border:none;color:var(--muted);cursor:pointer;
+               padding:4px;transition:all 0.2s;display:flex;align-items:center;"
+        title="Show/Hide Access Code">
+  <svg id="eye-access" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+       viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+</button>
+    </div>
+
+    <p style="color:var(--muted);font-size:11px;margin-top:15px;">
+      Click the eye icon to reveal your access code
+    </p>
+  </div>
+</div>
+
+{% elif current_user.role in ['lecturer', 'dept_admin'] %}
+<div class="section-card" style="border-color:rgba(201,168,76,0.4);">
+  <div class="section-card__title">🔐 Login Credentials</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">
+    Use these credentials to log in to SARMVIA.
+    Keep your Staff ID private and do not share it.
+  </p>
+
+  <div style="background:var(--surface2);border:1px solid rgba(201,168,76,0.3);
+              border-radius:8px;padding:25px;text-align:center;">
+    <p style="color:var(--muted);font-size:10px;letter-spacing:2px;
+              text-transform:uppercase;margin-bottom:15px;">Your Staff ID</p>
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:15px;">
+      <p id="staff-id-display"
+         style="color:var(--gold);font-size:28px;font-weight:700;
+                letter-spacing:4px;font-family:monospace;">
+        ••••••••••••
+      </p>
+      <button onclick="toggleCredential('staff-id-display', '{{ current_user.staff_id }}', this)"
+        style="background:none;border:none;color:var(--muted);cursor:pointer;
+               padding:4px;transition:all 0.2s;display:flex;align-items:center;"
+        title="Show/Hide Staff ID">
+  <svg id="eye-staff" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+       viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+</button>
+    </div>
+
+    <p style="color:var(--muted);font-size:11px;margin-top:15px;">
+      Click the eye icon to reveal your Staff ID
+    </p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function toggleCredential(elementId, actualValue, btn) {
+    const display = document.getElementById(elementId);
+    const svg = btn.querySelector('svg');
+    const isHidden = display.textContent.includes('•');
+
+    if (isHidden) {
+      display.textContent = actualValue;
+      svg.style.stroke = '#ffffff';
+      // Add line through eye (hidden state)
+    } else {
+      display.textContent = '••••••••••••';
+      svg.style.stroke = '#c9a84c';
+    }
+  }
+</script>
+{% endblock %}

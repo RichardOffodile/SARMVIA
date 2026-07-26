@@ -1,0 +1,81 @@
+{% extends 'lecturer/base.html' %}
+
+{% block title %}Grade Student — SARMVIA{% endblock %}
+{% block page_title %}Grade Student{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__title">{{ student.full_name }}</div>
+    <p style="color:var(--muted);font-size:12px;margin-top:4px;">
+      {{ student.matric_number }} &nbsp;|&nbsp; {{ student.level }}L
+    </p>
+  </div>
+  <a href="{{ url_for('lecturer.course_students', course_id=course.id) }}"
+     class="btn btn--outline">← Back</a>
+</div>
+
+{% if result and result.is_graded %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">Current CA Score</div>
+    <div class="stat__value">{{ result.ca_score }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Current Exam Score</div>
+    <div class="stat__value">{{ result.exam_score }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Total Score</div>
+    <div class="stat__value">{{ result.total_score }}</div>
+  </div>
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Grade</div>
+    <div class="stat__value stat__value--gold">{{ result.grade }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-card">
+  <div class="section-card__title">
+    {{ course.code }} — {{ course.title }}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>CA Score (0 – 30) *</label>
+        <input type="number" name="ca_score" min="0" max="30" step="0.5"
+               value="{{ result.ca_score if result else '' }}"
+               placeholder="Enter CA score" required>
+      </div>
+      <div class="form-group">
+        <label>Exam Score (0 – 70) *</label>
+        <input type="number" name="exam_score" min="0" max="70" step="0.5"
+               value="{{ result.exam_score if result else '' }}"
+               placeholder="Enter exam score" required>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);
+                border-radius:6px;padding:15px;margin-bottom:20px;">
+      <p style="color:var(--muted);font-size:12px;line-height:1.8;">
+        <strong style="color:var(--gold);">Grading Scale:</strong><br>
+        70 – 100 → A (5.0) &nbsp;|&nbsp;
+        60 – 69 → B (4.0) &nbsp;|&nbsp;
+        50 – 59 → C (3.0) &nbsp;|&nbsp;
+        45 – 49 → D (2.0) &nbsp;|&nbsp;
+        40 – 44 → E (1.0) &nbsp;|&nbsp;
+        0 – 39 → F (0.0)
+      </p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--gold">Save Grade</button>
+      <a href="{{ url_for('lecturer.course_students', course_id=course.id) }}"
+         class="btn btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

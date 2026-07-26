@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result Verification — SARMVIA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+      border: 1px solid #c9a84c;
+      border-radius: 12px;
+      padding: 40px;
+      background: #111111;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .verified-badge {
+      display: inline-block;
+      background: rgba(76,175,80,0.1);
+      border: 1px solid rgba(76,175,80,0.4);
+      border-radius: 30px;
+      padding: 8px 24px;
+      color: #4caf50;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+    .header h1 {
+      color: #c9a84c;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .header p { color: #666; font-size: 13px; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding: 20px;
+      background: #1a1a1a;
+      border-radius: 8px;
+    }
+    .info-item label {
+      color: #c9a84c;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .info-item span {
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .section-title {
+      color: #c9a84c;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    thead th {
+      background: #1a1a1a;
+      color: #c9a84c;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    tbody tr { border-bottom: 1px solid #1a1a1a; }
+    tbody td { padding: 12px 14px; font-size: 13px; color: #ccc; }
+    .gpa-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #1a1500;
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    .gpa-label { color: #c9a84c; font-size: 13px; font-weight: 700; }
+    .gpa-value { color: #c9a84c; font-size: 28px; font-weight: 700; }
+    .footer {
+      text-align: center;
+      color: #444;
+      font-size: 11px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #2a2a2a;
+    }
+    .logo { color: #c9a84c; font-size: 18px; font-weight: 700; letter-spacing: 3px; }
+    .grade-a { color: #4caf50; font-weight: 700; }
+    .grade-b, .grade-c { color: #c9a84c; font-weight: 700; }
+    .grade-f { color: #ff4444; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">SARMVIA</div>
+      <p style="color:#666;font-size:11px;margin:4px 0 15px;">
+        Caritas University Academic Result Management System
+      </p>
+      <div class="verified-badge">✅ Verified — Authentic Result</div>
+      <h1>Semester Result</h1>
+      <p>This result has been officially verified by SARMVIA</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <label>Student Name</label>
+        <span>{{ student.full_name }}</span>
+      </div>
+      <div class="info-item">
+        <label>Matric Number</label>
+        <span>{{ student.matric_number }}</span>
+      </div>
+      <div class="info-item">
+        <label>Department</label>
+        <span>{{ student.department.name if student.department else '—' }}</span>
+      </div>
+      <div class="info-item">
+        <label>Semester</label>
+        <span>{{ semester.session.name }} — {{ semester.name }} Semester</span>
+      </div>
+    </div>
+
+    <div class="section-title">Course Results</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Course Title</th>
+          <th>Credits</th>
+          <th>Grade</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td><strong style="color:#c9a84c;">{{ result.course.code }}</strong></td>
+          <td>{{ result.course.title }}</td>
+          <td style="text-align:center;">{{ result.course.credit_load }}</td>
+          <td style="text-align:center;">
+            <span class="
+              {% if result.grade == 'A' %}grade-a
+              {% elif result.grade in ['B', 'C'] %}grade-b
+              {% else %}grade-f{% endif %}">
+              {{ result.grade }}
+            </span>
+          </td>
+          <td style="text-align:center;">{{ result.grade_point }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="gpa-row">
+      <span class="gpa-label">Semester GPA</span>
+      <span class="gpa-value">{{ gpa }}</span>
+    </div>
+
+    <div class="footer">
+      <p>Verified on {{ now.strftime('%d %B %Y') if now else '' }}</p>
+      <p style="margin-top:6px;">
+        This is an official document generated by SARMVIA.
+        Any tampering renders this document invalid.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

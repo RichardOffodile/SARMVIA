@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block sidebar_sub %}Dept Admin{% endblock %}
+{% block sidebar_role %}DEPT ADMIN{% endblock %}
+
+{% block sidebar_links %}
+<li class="sidebar__item {% if request.endpoint == 'dept_admin.dashboard' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('dept_admin.dashboard') }}" class="sidebar__link">
+    <span class="sidebar__icon">⊞</span> Dashboard
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'auth.profile' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('auth.profile') }}" class="sidebar__link">
+    <span class="sidebar__icon">👤</span> My Profile
+  </a>
+</li>
+<li class="sidebar__item {% if 'student' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('dept_admin.students') }}" class="sidebar__link">
+    <span class="sidebar__icon">🎓</span> Students
+  </a>
+</li>
+<li class="sidebar__item {% if 'course' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('dept_admin.courses') }}" class="sidebar__link">
+    <span class="sidebar__icon">📚</span> Courses
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'dept_admin.results' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('dept_admin.results') }}" class="sidebar__link">
+    <span class="sidebar__icon">✅</span> Result Approval
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'dept_admin.analytics' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('dept_admin.analytics') }}" class="sidebar__link">
+    <span class="sidebar__icon">📊</span> Analytics
+  </a>
+</li>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'student/base.html' %}
+
+{% block title %}SARMVIA — Student Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_right %}
+<div style="text-align:right;">
+  <div style="color:var(--muted);font-size:12px;">{{ current_user.matric_number }}</div>
+  <div style="color:var(--gold);font-size:13px;font-weight:600;">
+    {{ current_user.level }}L &nbsp;|&nbsp;
+    {{ current_user.department.name if current_user.department else '' }}
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">Registered Courses</div>
+    <div class="stat__value">{{ registered_courses|length }}</div>
+    <div class="stat__sub">This semester</div>
+  </div>
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Credit Load</div>
+    <div class="stat__value stat__value--gold">{{ total_credits }}<span style="font-size:16px;color:var(--muted);">/24</span></div>
+    <div class="stat__sub">Units registered</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Current Session</div>
+    <div class="stat__value stat__value--gold" style="font-size:18px;margin-top:8px;">
+      {{ current_session.name if current_session else 'Not Set' }}
+    </div>
+    <div class="stat__sub">
+      {{ current_semester.name + ' Semester' if current_semester else 'No active semester' }}
+    </div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Results</div>
+    <div class="stat__value">
+      {% if has_approved_result %}
+        <span style="color:var(--success);">Available</span>
+      {% else %}
+        <span style="color:var(--muted);">Pending</span>
+      {% endif %}
+    </div>
+    <div class="stat__sub">Current semester</div>
+  </div>
+</div>
+
+{% if has_approved_result %}
+<div class="section-card" style="border-color:rgba(76,175,80,0.4);">
+  <div class="section-card__title">🎉 Results Available</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:15px;">
+    Your results for this semester have been approved and are ready to view.
+  </p>
+  <a href="{{ url_for('student.results') }}" class="btn btn--gold">View Results</a>
+</div>
+{% endif %}
+
+{% if registered_courses %}
+<div class="section-card">
+  <div class="section-card__title">My Registered Courses</div>
+  <div class="section-card__underline"></div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Credits</th><th>Lecturer(s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in registered_courses %}
+        <tr>
+          <td><span class="badge badge--gold">{{ course.code }}</span></td>
+          <td>{{ course.title }}</td>
+          <td>{{ course.level }}L</td>
+          <td>{{ course.credit_load }}</td>
+          <td style="color:var(--muted);">
+            {% for l in course.lecturers %}
+              {{ l.full_name }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="section-card">
+  <div class="section-card__title">My Registered Courses</div>
+  <div class="section-card__underline"></div>
+  <div class="empty-state">
+    <div class="empty-state__icon">📚</div>
+    <div class="empty-state__text">You have not registered any courses yet</div>
+  </div>
+  {% if current_semester and current_semester.is_open %}
+  <div style="text-align:center;margin-top:15px;">
+    <a href="{{ url_for('student.register_courses') }}" class="btn btn--gold">
+      Register Courses Now
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

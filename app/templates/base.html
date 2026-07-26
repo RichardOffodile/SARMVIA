@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SARMVIA{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- HAMBURGER (mobile) -->
+  <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo">SARMVIA</div>
+        <div class="sidebar__sub">{% block sidebar_sub %}Portal{% endblock %}</div>
+      </div>
+
+      <ul class="sidebar__menu">
+        {% block sidebar_links %}{% endblock %}
+      </ul>
+
+      <div class="sidebar__footer">
+        <div>
+          <div class="sidebar__session">
+            {% block sidebar_user %}{{ current_user.full_name }}{% endblock %}
+          </div>
+          <div class="sidebar__session" style="margin-top:2px;">
+            {% block sidebar_role %}{% endblock %}
+          </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="sidebar__logout">LOGOUT</a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="topbar__left">
+          <div class="topbar__title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="topbar__underline"></div>
+        </div>
+        <div class="topbar__welcome">
+          {% block topbar_right %}
+          Welcome, <strong>{{ current_user.full_name }}</strong>
+          {% endblock %}
+        </div>
+      </div>
+
+      <!-- FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, message in messages %}
+              <div class="flash flash--{{ category }}">
+                <span>{{ message }}</span>
+                <button class="flash__close" onclick="this.parentElement.remove()">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- PAGE CONTENT -->
+      {% block content %}{% endblock %}
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

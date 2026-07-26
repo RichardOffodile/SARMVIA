@@ -1,0 +1,123 @@
+{% extends 'student/base.html' %}
+
+{% block title %}AI Prediction — SARMVIA{% endblock %}
+{% block page_title %}AI Prediction{% endblock %}
+
+{% block content %}
+{% if not has_enough_data %}
+<div class="section-card" style="text-align:center;padding:50px 30px;">
+  <div style="font-size:48px;margin-bottom:20px;">🤖</div>
+  <div class="section-card__title" style="font-size:18px;margin-bottom:15px;">
+    Not Enough Data Yet
+  </div>
+  <div class="section-card__underline" style="margin:0 auto 20px;max-width:200px;"></div>
+
+  <div style="margin:20px 0;">
+    <div style="display:flex;justify-content:center;gap:10px;margin-bottom:20px;">
+      {% for i in range(2) %}
+      <div style="width:50px;height:50px;border-radius:50%;
+                  background:{% if i < semesters_completed %}var(--gold){% else %}var(--surface2){% endif %};
+                  border:2px solid var(--border);
+                  display:flex;align-items:center;justify-content:center;
+                  font-size:12px;font-weight:700;color:#0a0a0a;">
+        {{ i + 1 }}
+      </div>
+      {% endfor %}
+    </div>
+    <p style="color:var(--muted);font-size:13px;">
+      {{ semesters_completed }}/2 semesters completed
+    </p>
+  </div>
+
+  <p style="color:var(--muted);font-size:13px;line-height:1.8;max-width:400px;margin:0 auto;">
+    You need at least <strong style="color:var(--gold);">2 semesters</strong>
+    of approved results before the AI can generate a reliable prediction.
+    Complete your current semester and come back!
+  </p>
+</div>
+
+{% else %}
+<div class="stats">
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Current CGPA</div>
+    <div class="stat__value stat__value--gold">{{ current_cgpa }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Current Class</div>
+    <div class="stat__value" style="font-size:16px;margin-top:10px;">
+      {{ current_class }}
+    </div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Semesters Completed</div>
+    <div class="stat__value">{{ semesters_completed }}</div>
+  </div>
+</div>
+
+<div class="section-card" style="border-color:rgba(201,168,76,0.3);">
+  <div class="section-card__title">🤖 AI Academic Prediction</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:20px;">
+    Based on {{ semesters_completed }} semesters of academic data
+  </p>
+
+  {% if prediction %}
+    {% set sections = prediction.split('\n\n') %}
+    {% for section in sections %}
+      {% if section.strip() %}
+      <div style="margin-bottom:20px;padding:15px;background:var(--surface2);
+                  border-radius:6px;border-left:3px solid var(--gold);">
+        <p style="color:var(--text);font-size:13px;line-height:1.8;
+                  white-space:pre-wrap;">{{ section }}</p>
+      </div>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state__text">No prediction available</div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Semester Performance Summary</div>
+  <div class="section-card__underline"></div>
+
+  {% for sem_id, group in semester_groups.items() %}
+  <div style="margin-bottom:25px;">
+    <div style="display:flex;justify-content:space-between;
+                align-items:center;margin-bottom:12px;">
+      <strong style="color:var(--gold);">{{ group.name }}</strong>
+      <span class="badge badge--gold">GPA: {{ group.gpa }}</span>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th><th>Score</th><th>Grade</th><th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in group.results %}
+          <tr>
+            <td>{{ r.course.code }} — {{ r.course.title }}</td>
+            <td>{{ r.total_score }}</td>
+            <td>
+              <span class="badge
+                {% if r.grade == 'A' %}badge--success
+                {% elif r.grade in ['B', 'C'] %}badge--gold
+                {% else %}badge--danger{% endif %}">
+                {{ r.grade }}
+              </span>
+            </td>
+            <td>{{ r.grade_point }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

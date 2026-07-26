@@ -1,0 +1,69 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}SARMVIA — Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card">
+    <div class="stat__label">Total Students</div>
+    <div class="stat__value">{{ total_students }}</div>
+    <div class="stat__sub">Across all departments</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Total Lecturers</div>
+    <div class="stat__value">{{ total_lecturers }}</div>
+    <div class="stat__sub">Active staff</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Dept Admins</div>
+    <div class="stat__value">{{ total_dept_admins }}</div>
+    <div class="stat__sub">Department administrators</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Departments</div>
+    <div class="stat__value">{{ total_departments }}</div>
+    <div class="stat__sub">Registered departments</div>
+  </div>
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Current Session</div>
+    <div class="stat__value stat__value--gold" style="font-size:20px;margin-top:6px;">
+      {{ current_session.name if current_session else 'Not Set' }}
+    </div>
+    <div class="stat__sub">{{ current_semester.name + ' Semester' if current_semester else 'No active semester' }}</div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="section-card">
+  <div class="section-card__title">
+    🔔 Notifications
+    {% if unread_count > 0 %}
+      <span class="badge badge--gold" style="margin-left:8px;">{{ unread_count }} new</span>
+      <a href="{{ url_for('admin.mark_notifications_read') }}"
+         class="btn btn--outline btn--sm" style="margin-left:10px;">
+        Mark all read
+      </a>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  {% if notifications %}
+    <div class="notif-list">
+      {% for notif in notifications %}
+      <div class="notif-item {% if not notif.is_read %}notif-item--unread{% endif %}">
+        <span class="notif-item__msg">{{ notif.message }}</span>
+        <span class="notif-item__time">
+          {{ notif.created_at.strftime('%d %b %Y, %I:%M %p') }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">🔔</div>
+      <div class="empty-state__text">No notifications yet</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

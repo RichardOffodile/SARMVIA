@@ -1,0 +1,107 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Users — SARMVIA{% endblock %}
+{% block page_title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">All Users</div>
+  <a href="{{ url_for('admin.add_user') }}" class="btn btn--gold">+ Add User</a>
+</div>
+
+<!-- FILTER TABS -->
+<div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;">
+  {% for role, label in [('all','All'), ('dept_admin','Dept Admins'), ('lecturer','Lecturers')] %}
+  <a href="{{ url_for('admin.users', role=role) }}"
+     class="btn {% if active_role == role %}btn--gold{% else %}btn--outline{% endif %}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- SEARCH BAR -->
+<form method="GET" action="{{ url_for('admin.users') }}" style="margin-bottom:20px;">
+  <input type="hidden" name="role" value="{{ active_role }}">
+  <div style="display:flex;gap:10px;">
+    <input type="text" name="search" value="{{ search }}"
+           placeholder="Search by name, email or staff ID..."
+           style="flex:1;background:#1a1a1a;border:1px solid #2a2a2a;
+                  border-radius:6px;padding:10px 16px;color:#fff;
+                  font-size:13px;outline:none;font-family:inherit;"
+           onfocus="this.style.borderColor='#c9a84c'"
+           onblur="this.style.borderColor='#2a2a2a'">
+    <button type="submit" class="btn btn--gold">Search</button>
+    {% if search %}
+    <a href="{{ url_for('admin.users', role=active_role) }}" class="btn btn--outline">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="section-card">
+  <div class="section-card__title">
+    User List
+    {% if search %}
+      <span class="badge badge--gold" style="margin-left:8px;">
+        {{ users|length }} result(s) for "{{ search }}"
+      </span>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Email</th><th>Role</th>
+          <th>Department</th><th>Staff ID</th>
+          <th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.full_name }}</td>
+          <td style="color:var(--muted);">{{ user.email }}</td>
+          <td>
+            <span class="badge
+              {% if user.role == 'dept_admin' %}badge--gold
+              {% elif user.role == 'lecturer' %}badge--muted
+              {% else %}badge--success{% endif %}">
+              {{ user.role | replace('_', ' ') | title }}
+            </span>
+          </td>
+          <td>{{ user.department.name if user.department else '—' }}</td>
+          <td style="color:var(--muted);">{{ user.staff_id or '—' }}</td>
+          <td>
+            <span class="badge {% if user.is_active %}badge--success{% else %}badge--danger{% endif %}">
+              {{ 'Active' if user.is_active else 'Inactive' }}
+            </span>
+          </td>
+          <td style="display:flex;gap:8px;">
+            <a href="{{ url_for('admin.edit_user', user_id=user.id) }}"
+               class="btn btn--outline btn--sm">Edit</a>
+            <a href="{{ url_for('admin.toggle_user', user_id=user.id) }}"
+               class="btn btn--sm {% if user.is_active %}btn--danger{% else %}btn--outline{% endif %}"
+               onclick="return confirm('Are you sure?')">
+              {{ 'Deactivate' if user.is_active else 'Activate' }}
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="empty-state__icon">👥</div>
+              <div class="empty-state__text">
+                {% if search %}No users found for "{{ search }}"
+                {% else %}No users found{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

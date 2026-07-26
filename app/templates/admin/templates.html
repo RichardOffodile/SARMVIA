@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Analytics — SARMVIA</title>
+  <style>
+    body { background:#0a0a0a; color:#fff; font-family:sans-serif; padding:40px; }
+    h1, h2 { color:#c9a84c; }
+    h2 { margin-top:30px; }
+    table { width:100%; border-collapse:collapse; margin-top:15px; }
+    th, td { padding:12px; border:1px solid #2a2a2a; text-align:left; }
+    th { background:#111; color:#c9a84c; }
+    .stat-grid { display:flex; gap:20px; flex-wrap:wrap; margin:20px 0; }
+    .stat-card { background:#111; border:1px solid #2a2a2a; border-radius:8px;
+                 padding:20px 30px; flex:1; min-width:150px; }
+    .stat-label { color:#666; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+    .stat-value { color:#c9a84c; font-size:32px; font-weight:700; margin-top:8px; }
+    .grade-bar { display:flex; align-items:center; gap:10px; margin:8px 0; }
+    .grade-bar-fill { height:20px; background:#c9a84c; border-radius:4px; min-width:4px; }
+    .grade-label { color:#666; width:20px; }
+    .filter-form { display:flex; gap:15px; flex-wrap:wrap; margin:20px 0; align-items:flex-end; }
+    .filter-field { display:flex; flex-direction:column; gap:6px; }
+    .filter-field label { color:#c9a84c; font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+    .filter-field select { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:4px;
+                           padding:8px 12px; color:#fff; outline:none; cursor:pointer; }
+    .filter-field select:focus { border-color:#c9a84c; }
+    .filter-btn { background:#c9a84c; color:#0a0a0a; border:none; border-radius:4px;
+                  padding:9px 20px; font-weight:700; cursor:pointer; font-size:13px; }
+    .clear-btn { background:none; border:1px solid #2a2a2a; border-radius:4px;
+                 padding:9px 20px; color:#666; cursor:pointer; font-size:13px; }
+    a { color:#c9a84c; }
+    .rank-gold { color:#c9a84c; font-weight:700; }
+  </style>
+</head>
+<body>
+  <h1>Analytics Dashboard</h1>
+  <p>Session: {{ current_session.name if current_session else 'Not set' }} |
+     Semester: {{ current_semester.name if current_semester else 'Not set' }}</p>
+  <a href="{{ url_for('admin.dashboard') }}">← Back</a>
+
+  <h2>Overview</h2>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value">{{ total_students }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Lecturers</div>
+      <div class="stat-value">{{ total_lecturers }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Courses</div>
+      <div class="stat-value">{{ total_courses }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Results</div>
+      <div class="stat-value">{{ grade_distribution.values()|sum }}</div>
+    </div>
+  </div>
+
+  <h2>Grade Distribution (All Approved Results)</h2>
+  {% set total_grades = grade_distribution.values()|sum %}
+  {% for grade, count in grade_distribution.items() %}
+  <div class="grade-bar">
+    <span class="grade-label">{{ grade }}</span>
+    <div class="grade-bar-fill"
+         style="width:{{ ((count / total_grades * 400)|int) if total_grades > 0 else 0 }}px;">
+    </div>
+    <span>{{ count }}</span>
+  </div>
+  {% endfor %}
+
+  <h2>Department Performance</h2>
+  <table>
+    <tr>
+      <th>Rank</th><th>Department</th><th>Faculty</th>
+      <th>Students</th><th>Avg CGPA</th>
+      <th>Approved This Semester</th><th>Pending</th>
+    </tr>
+    {% for item in dept_performance %}
+    <tr>
+      <td class="rank-gold">{{ loop.index }}</td>
+      <td>{{ item.dept.name }} ({{ item.dept.code }})</td>
+      <td>{{ item.dept.faculty }}</td>
+      <td>{{ item.total_students }}</td>
+      <td class="rank-gold">{{ item.avg_cgpa }}</td>
+      <td>{{ item.approved_count }}</td>
+      <td>{{ item.pending_count }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No data yet.</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Student Rankings</h2>
+
+  <!-- FILTERS -->
+  <form method="GET" action="{{ url_for('admin.analytics') }}" class="filter-form">
+    <div class="filter-field">
+      <label>Session</label>
+      <select name="session_id">
+        <option value="">All Sessions</option>
+        {% for session in all_sessions %}
+          <option value="{{ session.id }}" {{ 'selected' if filter_session == session.id|string }}>
+            {{ session.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Faculty</label>
+      <select name="faculty">
+        <option value="">All Faculties</option>
+        {% for faculty in faculties %}
+          <option value="{{ faculty }}" {{ 'selected' if filter_faculty == faculty }}>
+            {{ faculty }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Department</label>
+      <select name="dept_id">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}" {{ 'selected' if filter_dept == dept.id|string }}>
+            {{ dept.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="filter-btn">Filter</button>
+    <a href="{{ url_for('admin.analytics') }}">
+      <button type="button" class="clear-btn">Clear</button>
+    </a>
+  </form>
+
+  <table>
+    <tr>
+      <th>Rank</th><th>Name</th><th>Matric No.</th>
+      <th>Faculty</th><th>Department</th><th>Level</th><th>CGPA</th>
+    </tr>
+    {% for item in student_rankings %}
+    <tr>
+      <td class="rank-gold">{{ loop.index }}</td>
+      <td>{{ item.student.full_name }}</td>
+      <td>{{ item.student.matric_number }}</td>
+      <td>{{ item.faculty }}</td>
+      <td>{{ item.dept_name }}</td>
+      <td>{{ item.level }}L</td>
+      <td class="rank-gold">{{ item.cgpa }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No student data found.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

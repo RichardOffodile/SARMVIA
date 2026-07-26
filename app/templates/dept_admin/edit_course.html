@@ -1,0 +1,71 @@
+{% extends 'dept_admin/base.html' %}
+
+{% block title %}Edit Course — SARMVIA{% endblock %}
+{% block page_title %}Edit Course{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">{{ course.code }} — {{ course.title }}</div>
+  <a href="{{ url_for('dept_admin.courses') }}" class="btn btn--outline">← Back</a>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Course Details</div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Course Code *</label>
+        <input type="text" name="code" value="{{ course.code }}" required>
+      </div>
+      <div class="form-group">
+        <label>Course Title *</label>
+        <input type="text" name="title" value="{{ course.title }}" required>
+      </div>
+      <div class="form-group">
+        <label>Credit Load *</label>
+        <select name="credit_load" required>
+          {% for i in range(1, 7) %}
+            <option value="{{ i }}" {{ 'selected' if course.credit_load == i }}>
+              {{ i }} unit{{ 's' if i > 1 }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Level *</label>
+        <select name="level" required>
+          {% for lvl in [100, 200, 300, 400, 500] %}
+            <option value="{{ lvl }}" {{ 'selected' if course.level == lvl }}>
+              {{ lvl }}L
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Semester *</label>
+        <select name="semester" required>
+          <option value="First"  {{ 'selected' if course.semester == 'First' }}>First</option>
+          <option value="Second" {{ 'selected' if course.semester == 'Second' }}>Second</option>
+        </select>
+      </div>
+      <div class="form-group form-group--full">
+        <label>Assign Lecturer(s) — hold Ctrl to select multiple</label>
+        <select name="lecturer_ids" multiple size="5">
+          {% for lecturer in lecturers %}
+            <option value="{{ lecturer.id }}"
+              {{ 'selected' if lecturer in course.lecturers }}>
+              {{ lecturer.full_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--gold">Save Changes</button>
+      <a href="{{ url_for('dept_admin.courses') }}" class="btn btn--outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

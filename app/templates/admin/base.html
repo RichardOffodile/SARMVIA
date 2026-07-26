@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block sidebar_sub %}Super Admin{% endblock %}
+{% block sidebar_role %}SUPER ADMIN{% endblock %}
+
+{% block sidebar_links %}
+<li class="sidebar__item {% if request.endpoint == 'admin.dashboard' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.dashboard') }}" class="sidebar__link">
+    <span class="sidebar__icon">⊞</span> Dashboard
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'auth.profile' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('auth.profile') }}" class="sidebar__link">
+    <span class="sidebar__icon">👤</span> My Profile
+  </a>
+</li>
+<li class="sidebar__item {% if 'department' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.departments') }}" class="sidebar__link">
+    <span class="sidebar__icon">🏛</span> Departments
+  </a>
+</li>
+<li class="sidebar__item {% if 'user' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.users') }}" class="sidebar__link">
+    <span class="sidebar__icon">👥</span> Users
+  </a>
+</li>
+<li class="sidebar__item {% if 'session' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.sessions') }}" class="sidebar__link">
+    <span class="sidebar__icon">📅</span> Sessions
+  </a>
+</li>
+<li class="sidebar__item {% if 'course' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.courses') }}" class="sidebar__link">
+    <span class="sidebar__icon">📚</span> Courses
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'admin.results' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.results') }}" class="sidebar__link">
+    <span class="sidebar__icon">✅</span> Result Approval
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'admin.analytics' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('admin.analytics') }}" class="sidebar__link">
+    <span class="sidebar__icon">📊</span> Analytics
+  </a>
+</li>
+{% endblock %}

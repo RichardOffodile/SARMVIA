@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><title>Semester QR Code</title></head>
+<body style="background:#0a0a0a;color:#fff;text-align:center;padding:40px;font-family:sans-serif;">
+  <h1 style="color:#c9a84c;">Semester Result QR Code</h1>
+  <p>{{ student.full_name }} — {{ student.matric_number }}</p>
+  <p>{{ semester.session.name }} {{ semester.name }} Semester</p>
+
+  <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code"
+       style="margin:20px auto;display:block;border:2px solid #c9a84c;border-radius:8px;">
+
+  <p style="color:#666;font-size:13px;">Scan to verify this result</p>
+  <p style="color:#666;font-size:11px;">{{ verify_url }}</p>
+
+  <a href="{{ url_for('student.results') }}"
+     style="color:#c9a84c;text-decoration:none;">← Back to Results</a>
+</body>
+</html>

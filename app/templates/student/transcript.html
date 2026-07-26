@@ -1,0 +1,104 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Transcript — SARMVIA{% endblock %}
+{% block page_title %}Official Transcript{% endblock %}
+
+{% block content %}
+<div class="section-card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <div class="section-card__title">Student Information</div>
+      <div class="section-card__underline"></div>
+      <p style="color:var(--muted);font-size:13px;line-height:2;">
+        <strong style="color:var(--gold);">Name:</strong> {{ student.full_name }}<br>
+        <strong style="color:var(--gold);">Matric No:</strong> {{ student.matric_number }}<br>
+        <strong style="color:var(--gold);">Department:</strong>
+          {{ student.department.name if student.department else '—' }}<br>
+        <strong style="color:var(--gold);">Level:</strong> {{ student.level }}L
+      </p>
+    </div>
+    {% if semester_groups %}
+    <a href="{{ url_for('student.transcript_qr') }}" class="btn btn--outline">
+      📱 Get QR Code
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if semester_groups %}
+  <div class="stats">
+    <div class="stat__card stat__card--alert">
+      <div class="stat__label">CGPA</div>
+      <div class="stat__value stat__value--gold">{{ cgpa }}</div>
+    </div>
+    <div class="stat__card">
+      <div class="stat__label">Total Units</div>
+      <div class="stat__value">{{ total_units }}</div>
+    </div>
+    <div class="stat__card">
+      <div class="stat__label">Degree Class</div>
+      <div class="stat__value stat__value--gold" style="font-size:16px;margin-top:10px;">
+        {% if cgpa >= 4.50 %}First Class
+        {% elif cgpa >= 3.50 %}2nd Class Upper
+        {% elif cgpa >= 2.40 %}2nd Class Lower
+        {% elif cgpa >= 1.50 %}Third Class
+        {% else %}Pass{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% for sem_name, group in semester_groups.items() %}
+  <div class="section-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="section-card__title">{{ sem_name }}</div>
+      <span class="badge badge--gold">GPA: {{ group.gpa }}</span>
+    </div>
+    <div class="section-card__underline"></div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th><th>Title</th><th>Credits</th><th>Grade</th><th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in group.results %}
+          <tr>
+            <td><span class="badge badge--gold">{{ result.course.code }}</span></td>
+            <td>{{ result.course.title }}</td>
+            <td>{{ result.course.credit_load }}</td>
+            <td>
+              <span class="badge
+                {% if result.grade == 'A' %}badge--success
+                {% elif result.grade in ['B', 'C'] %}badge--gold
+                {% else %}badge--danger{% endif %}">
+                {{ result.grade }}
+              </span>
+            </td>
+            <td>{{ result.grade_point }}</td>
+          </tr>
+          {% endfor %}
+          <tr style="background:var(--surface2);">
+            <td colspan="2">
+              <strong style="color:var(--gold);">Semester GPA</strong>
+            </td>
+            <td><strong>{{ group.total_units }}</strong></td>
+            <td colspan="2">
+              <strong style="color:var(--gold);">{{ group.gpa }}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+<div class="section-card">
+  <div class="empty-state">
+    <div class="empty-state__icon">📄</div>
+    <div class="empty-state__text">No approved results on transcript yet</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

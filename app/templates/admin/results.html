@@ -1,0 +1,168 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Result Approval — SARMVIA{% endblock %}
+{% block page_title %}Result Approval{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Current Semester</div>
+    <div class="stat__value stat__value--gold" style="font-size:20px;margin-top:6px;">
+      {{ current_semester.name }} Semester
+    </div>
+  </div>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Department Results Overview</div>
+  <div class="section-card__underline"></div>
+
+  <form method="POST" action="{{ url_for('admin.approve_results') }}">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Select</th>
+            <th>Department</th>
+            <th>Ready for Approval</th>
+            <th>Already Approved</th>
+            <th>Not Ready</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in dept_data %}
+          <tr>
+            <td>
+              {% if item.ready %}
+                <input type="checkbox" name="dept_ids"
+                       value="{{ item.dept.id }}" class="dept-check">
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td>
+              <strong>{{ item.dept.name }}</strong>
+              <span class="badge badge--gold" style="margin-left:6px;">{{ item.dept.code }}</span>
+            </td>
+            <td>
+              {% if item.ready %}
+                <span class="badge badge--gold">{{ item.ready|length }} student(s)</span>
+              {% else %}
+                <span style="color:var(--muted);">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge badge--success">{{ item.approved|length }} student(s)</span>
+            </td>
+            <td>
+              <span class="badge badge--muted">{{ item.not_ready|length }} student(s)</span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="empty-state__icon">📋</div>
+                <div class="empty-state__text">No departments found</div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="form-actions" style="margin-top:20px;">
+      <button type="submit" class="btn btn--gold"
+              onclick="return confirm('Approve results for selected departments?')">
+        ✅ Approve Selected Departments
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- DEPARTMENT BREAKDOWN -->
+{% for item in dept_data %}
+<div class="section-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="section-card__title">{{ item.dept.name }} — Breakdown</div>
+  </div>
+  <div class="section-card__underline"></div>
+
+  {% if item.ready %}
+  <p style="color:var(--gold);font-size:12px;font-weight:700;
+             letter-spacing:1px;margin-bottom:10px;">
+    ✅ READY FOR APPROVAL
+  </p>
+  <div class="table-wrapper" style="margin-bottom:20px;">
+    <table>
+      <thead><tr><th>Name</th><th>Matric No.</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for student in item.ready %}
+        <tr>
+          <td>{{ student.full_name }}</td>
+          <td>{{ student.matric_number }}</td>
+          <td>{{ student.level }}L</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if item.approved %}
+  <p style="color:var(--success);font-size:12px;font-weight:700;
+             letter-spacing:1px;margin-bottom:10px;">
+    🎓 FULLY APPROVED
+  </p>
+  <div class="table-wrapper" style="margin-bottom:20px;">
+    <table>
+      <thead><tr><th>Name</th><th>Matric No.</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for student in item.approved %}
+        <tr>
+          <td>{{ student.full_name }}</td>
+          <td>{{ student.matric_number }}</td>
+          <td>{{ student.level }}L</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if item.not_ready %}
+  <p style="color:var(--muted);font-size:12px;font-weight:700;
+             letter-spacing:1px;margin-bottom:10px;">
+    ⏳ NOT YET DEPT APPROVED
+  </p>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Name</th><th>Matric No.</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for student in item.not_ready %}
+        <tr>
+          <td>{{ student.full_name }}</td>
+          <td>{{ student.matric_number }}</td>
+          <td>{{ student.level }}L</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% block extra_js %}
+<script>
+  const selectAll = document.querySelector('.select-all');
+  if (selectAll) {
+    selectAll.addEventListener('change', function () {
+      document.querySelectorAll('.dept-check')
+        .forEach(cb => cb.checked = this.checked);
+    });
+  }
+</script>
+{% endblock %}
+{% endblock %}

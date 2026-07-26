@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block sidebar_sub %}Student Portal{% endblock %}
+{% block sidebar_role %}STUDENT{% endblock %}
+
+{% block sidebar_links %}
+<li class="sidebar__item {% if request.endpoint == 'student.dashboard' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.dashboard') }}" class="sidebar__link">
+    <span class="sidebar__icon">⊞</span> Dashboard
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'auth.profile' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('auth.profile') }}" class="sidebar__link">
+    <span class="sidebar__icon">👤</span> My Profile
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'student.register_courses' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.register_courses') }}" class="sidebar__link">
+    <span class="sidebar__icon">✎</span> Register Courses
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'student.results' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.results') }}" class="sidebar__link">
+    <span class="sidebar__icon">📋</span> My Results
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'student.transcript' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.transcript') }}" class="sidebar__link">
+    <span class="sidebar__icon">📄</span> Transcript
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'student.calculator' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.calculator') }}" class="sidebar__link">
+    <span class="sidebar__icon">🧮</span> GP Calculator
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'student.ai_prediction' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('student.ai_prediction') }}" class="sidebar__link">
+    <span class="sidebar__icon">🤖</span> AI Prediction
+  </a>
+</li>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><title>Transcript Verification</title></head>
+<body style="background:#0a0a0a;color:#fff;padding:40px;font-family:sans-serif;">
+  <div style="max-width:700px;margin:0 auto;border:1px solid #c9a84c;border-radius:8px;padding:30px;">
+    <h1 style="color:#c9a84c;text-align:center;">✅ VERIFIED — Official Transcript</h1>
+    <p style="text-align:center;color:#666;">This transcript has been verified by SARMVIA</p>
+
+    <hr style="border-color:#2a2a2a;margin:20px 0;">
+
+    <p><strong style="color:#c9a84c;">Student:</strong> {{ student.full_name }}</p>
+    <p><strong style="color:#c9a84c;">Matric No:</strong> {{ student.matric_number }}</p>
+    <p><strong style="color:#c9a84c;">Department:</strong> {{ student.department.name if student.department else '—' }}</p>
+    <p><strong style="color:#c9a84c;">Level:</strong> {{ student.level }}L</p>
+
+    <hr style="border-color:#2a2a2a;margin:20px 0;">
+
+    {% for sem_name, group in semester_groups.items() %}
+    <h3 style="color:#c9a84c;">{{ sem_name }}</h3>
+    <table border="1" style="width:100%;border-color:#2a2a2a;border-collapse:collapse;margin-bottom:15px;">
+      <tr style="background:#111;">
+        <th style="padding:8px;color:#c9a84c;">Code</th>
+        <th style="padding:8px;color:#c9a84c;">Course</th>
+        <th style="padding:8px;color:#c9a84c;">Credits</th>
+        <th style="padding:8px;color:#c9a84c;">Grade</th>
+        <th style="padding:8px;color:#c9a84c;">Points</th>
+      </tr>
+      {% for result in group.results %}
+      <tr>
+        <td style="padding:8px;text-align:center;">{{ result.course.code }}</td>
+        <td style="padding:8px;">{{ result.course.title }}</td>
+        <td style="padding:8px;text-align:center;">{{ result.course.credit_load }}</td>
+        <td style="padding:8px;text-align:center;">{{ result.grade }}</td>
+        <td style="padding:8px;text-align:center;">{{ result.grade_point }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="background:#111;">
+        <td colspan="2" style="padding:8px;color:#c9a84c;"><strong>Semester GPA</strong></td>
+        <td style="padding:8px;text-align:center;">{{ group.total_units }}</td>
+        <td colspan="2" style="padding:8px;color:#c9a84c;text-align:center;">
+          <strong>{{ group.gpa }}</strong>
+        </td>
+      </tr>
+    </table>
+    {% endfor %}
+
+    <p style="font-size:18px;">
+      <strong style="color:#c9a84c;">Cumulative GPA (CGPA):</strong> {{ cgpa }}
+    </p>
+    <p><strong style="color:#c9a84c;">Total Units Earned:</strong> {{ total_units }}</p>
+
+    <hr style="border-color:#2a2a2a;margin:20px 0;">
+    <p style="text-align:center;color:#666;font-size:12px;">
+      Verified by SARMVIA — Caritas University Academic Result Management System
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block sidebar_sub %}Lecturer Portal{% endblock %}
+{% block sidebar_role %}LECTURER{% endblock %}
+
+{% block sidebar_links %}
+<li class="sidebar__item {% if request.endpoint == 'lecturer.dashboard' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('lecturer.dashboard') }}" class="sidebar__link">
+    <span class="sidebar__icon">⊞</span> Dashboard
+  </a>
+</li>
+<li class="sidebar__item {% if request.endpoint == 'auth.profile' %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('auth.profile') }}" class="sidebar__link">
+    <span class="sidebar__icon">👤</span> My Profile
+  </a>
+</li>
+<li class="sidebar__item {% if 'course' in request.endpoint %}sidebar__item--active{% endif %}">
+  <a href="{{ url_for('lecturer.courses') }}" class="sidebar__link">
+    <span class="sidebar__icon">📚</span> My Courses
+  </a>
+</li>
+{% endblock %}

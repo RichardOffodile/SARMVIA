@@ -1,0 +1,96 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Sessions — SARMVIA{% endblock %}
+{% block page_title %}Sessions & Semesters{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">Academic Sessions</div>
+  <a href="{{ url_for('admin.add_session') }}" class="btn btn--gold">+ Add Session</a>
+</div>
+
+<!-- SEARCH BAR -->
+<form method="GET" action="{{ url_for('admin.sessions') }}" style="margin-bottom:20px;">
+  <div style="display:flex;gap:10px;">
+    <input type="text" name="search" value="{{ search }}"
+           placeholder="Search by session name e.g. 2024/2025..."
+           style="flex:1;background:#1a1a1a;border:1px solid #2a2a2a;
+                  border-radius:6px;padding:10px 16px;color:#fff;
+                  font-size:13px;outline:none;font-family:inherit;"
+           onfocus="this.style.borderColor='#c9a84c'"
+           onblur="this.style.borderColor='#2a2a2a'">
+    <button type="submit" class="btn btn--gold">Search</button>
+    {% if search %}
+    <a href="{{ url_for('admin.sessions') }}" class="btn btn--outline">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+{% for session in sessions %}
+<div class="section-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <div class="section-card__title">
+      {{ session.name }}
+      {% if session.is_current %}
+        <span class="badge badge--gold" style="margin-left:8px;">Current</span>
+      {% endif %}
+    </div>
+    {% if not session.is_current %}
+      <a href="{{ url_for('admin.set_current_session', session_id=session.id) }}"
+         class="btn btn--outline btn--sm"
+         onclick="return confirm('Set {{ session.name }} as current session?')">
+        Set as Current
+      </a>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Semester</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for sem in session.semesters %}
+        <tr>
+          <td>{{ sem.name }} Semester</td>
+          <td>
+            {% if sem.is_current and sem.is_open %}
+              <span class="badge badge--success">Active & Open</span>
+            {% elif sem.is_current %}
+              <span class="badge badge--gold">Active (Closed)</span>
+            {% else %}
+              <span class="badge badge--muted">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not sem.is_current %}
+              <a href="{{ url_for('admin.set_current_semester', semester_id=sem.id) }}"
+                 class="btn btn--outline btn--sm"
+                 onclick="return confirm('Activate this semester?')">Activate</a>
+            {% elif sem.is_open %}
+              <a href="{{ url_for('admin.close_semester', semester_id=sem.id) }}"
+                 class="btn btn--danger btn--sm"
+                 onclick="return confirm('Close this semester?')">Close</a>
+            {% else %}
+              <a href="{{ url_for('admin.set_current_semester', semester_id=sem.id) }}"
+                 class="btn btn--outline btn--sm"
+                 onclick="return confirm('Reopen this semester?')">Reopen</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state__icon">📅</div>
+  <div class="empty-state__text">
+    {% if search %}No sessions found for "{{ search }}"
+    {% else %}No sessions created yet{% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

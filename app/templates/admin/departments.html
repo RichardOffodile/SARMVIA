@@ -1,0 +1,75 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Departments — SARMVIA{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">All Departments</div>
+  <a href="{{ url_for('admin.add_department') }}" class="btn btn--gold">+ Add Department</a>
+</div>
+
+<!-- SEARCH BAR -->
+<form method="GET" action="{{ url_for('admin.departments') }}" style="margin-bottom:20px;">
+  <div style="display:flex;gap:10px;">
+    <input type="text" name="search" value="{{ search }}"
+           placeholder="Search by name, code or faculty..."
+           style="flex:1;background:#1a1a1a;border:1px solid #2a2a2a;
+                  border-radius:6px;padding:10px 16px;color:#fff;
+                  font-size:13px;outline:none;font-family:inherit;"
+           onfocus="this.style.borderColor='#c9a84c'"
+           onblur="this.style.borderColor='#2a2a2a'">
+    <button type="submit" class="btn btn--gold">Search</button>
+    {% if search %}
+    <a href="{{ url_for('admin.departments') }}" class="btn btn--outline">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="section-card">
+  <div class="section-card__title">
+    Departments
+    {% if search %}
+      <span class="badge badge--gold" style="margin-left:8px;">
+        {{ departments|length }} result(s) for "{{ search }}"
+      </span>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Code</th><th>Faculty</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dept in departments %}
+        <tr>
+          <td>{{ dept.name }}</td>
+          <td><span class="badge badge--gold">{{ dept.code }}</span></td>
+          <td>{{ dept.faculty }}</td>
+          <td>
+            <a href="{{ url_for('admin.edit_department', dept_id=dept.id) }}"
+               class="btn btn--outline btn--sm">Edit</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4">
+            <div class="empty-state">
+              <div class="empty-state__icon">🏛</div>
+              <div class="empty-state__text">
+                {% if search %}No departments found for "{{ search }}"
+                {% else %}No departments yet{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,485 @@
+{% extends 'student/base.html' %}
+
+{% block title %}GP Calculator — SARMVIA{% endblock %}
+{% block page_title %}GP Calculator{% endblock %}
+
+{% block extra_css %}
+<style>
+  .calc__tab-content { display: none; }
+  .calc__tab-content--active { display: block; }
+
+  .calc__tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .calc__tab {
+    padding: 12px 30px;
+    background-color: #111111;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    color: #666666;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .calc__tab:hover,
+  .calc__tab--active {
+    background-color: #1a1500;
+    border-color: #c9a84c;
+    color: #c9a84c;
+  }
+
+  .calc__card {
+    background: linear-gradient(145deg, #1a1a1a, #111111);
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 35px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .calc__card--title {
+    color: #c9a84c;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .calc__card-sub {
+    color: #666666;
+    font-size: 13px;
+    margin-bottom: 25px;
+  }
+
+  .calc__table-header {
+  display: grid;
+  grid-template-columns: 2fr 160px 160px 80px 80px 40px;
+  gap: 10px;
+  padding: 10px 15px;
+  background-color: #0a0a0a;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  color: #666666;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.calc__course-row {
+  display: grid;
+  grid-template-columns: 2fr 160px 160px 80px 80px 40px;
+  gap: 10px;
+  padding: 10px 0;
+  align-items: center;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+  .calc__course-row input[type="text"],
+  .calc__course-row input[type="number"] {
+    background-color: #1a1a1a !important;
+    border: 1px solid #2a2a2a !important;
+    border-radius: 4px !important;
+    padding: 8px 12px !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+    width: 100%;
+  }
+
+  .calc__course-row input:focus {
+    border-color: #c9a84c !important;
+    box-shadow: none !important;
+  }
+
+  .calc__number-input {
+    display: flex;
+    align-items: center;
+    background-color: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .calc__number-input input {
+    border: none !important;
+    text-align: center;
+    flex: 1;
+    padding: 8px 4px !important;
+    background: transparent !important;
+  }
+
+  .calc__number-btn {
+    background: none;
+    border: none;
+    color: #c9a84c;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .calc__grade-display {
+    color: #c9a84c;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .calc__remove-btn {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 5px;
+    transition: color 0.3s;
+    text-align: center;
+  }
+
+  .calc__remove-btn:hover { color: #ff4444; }
+
+  .calc__add-btn {
+    background: none;
+    border: 1px dashed #2a2a2a;
+    border-radius: 4px;
+    color: #666666;
+    padding: 12px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    display: block;
+    transition: all 0.3s;
+  }
+
+  .calc__add-btn:hover {
+    border-color: #c9a84c;
+    color: #c9a84c;
+  }
+
+  .calc__btn {
+    background-color: #c9a84c;
+    color: #0a0a0a;
+    border: none;
+    border-radius: 4px;
+    padding: 14px 40px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 10px;
+    display: inline-block;
+    transition: background-color 0.3s;
+  }
+
+  .calc__btn:hover { background-color: #b8973b; }
+
+  .calc__result {
+    display: flex;
+    gap: 20px;
+    margin-top: 25px;
+    padding: 25px;
+    background-color: #0a0a0a;
+    border-radius: 4px;
+    border: 1px solid #c9a84c;
+    flex-wrap: wrap;
+  }
+
+  .calc__result-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .calc__result-label {
+    color: #666666;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .calc__result-value {
+    color: #c9a84c;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  /* TARGET CALCULATOR */
+  .calc__form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .calc__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .calc__label {
+    color: #c9a84c;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .calc__input {
+    background-color: #1a1a1a !important;
+    border: 1px solid #2a2a2a !important;
+    border-radius: 4px !important;
+    padding: 12px 15px !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    width: 100%;
+    transition: border-color 0.3s;
+  }
+
+  .calc__input:focus {
+    border-color: #c9a84c !important;
+    box-shadow: none !important;
+  }
+
+  .calc__select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c9a84c' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 15px center !important;
+    padding-right: 40px !important;
+  }
+
+  .calc__select option { background-color: #1a1a1a; }
+
+  .calc__target-result {
+    margin-top: 25px;
+    padding: 25px;
+    background-color: #0a0a0a;
+    border-radius: 4px;
+    border: 1px solid #c9a84c;
+  }
+
+  .calc__target-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 14px;
+  }
+
+  .calc__target-item:last-child { border-bottom: none; }
+
+  .calc__target-label { color: #888888; }
+
+  .calc__target-value {
+    color: #c9a84c;
+    font-weight: 700;
+  }
+
+  .calc__warning {
+    background-color: #1a0000;
+    border: 1px solid #ff4444;
+    border-radius: 4px;
+    padding: 15px;
+    color: #ff4444;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  .calc__success {
+    background-color: #001a00;
+    border: 1px solid #4caf50;
+    border-radius: 4px;
+    padding: 15px;
+    color: #4caf50;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  .calc__number-input-standalone {
+    display: flex;
+    align-items: center;
+    background-color: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 120px;
+  }
+
+  .calc__number-input-standalone input {
+    border: none !important;
+    text-align: center;
+    width: 60px !important;
+    padding: 10px 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #current-cgpa::-webkit-inner-spin-button,
+  #current-cgpa::-webkit-outer-spin-button,
+  #total-credits::-webkit-inner-spin-button,
+  #total-credits::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+
+  .sem-credits::-webkit-inner-spin-button,
+  .sem-credits::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- TABS -->
+<div class="calc__tabs">
+  <button class="calc__tab calc__tab--active" onclick="switchTab('gp', this)">
+    GP CALCULATOR
+  </button>
+  <button class="calc__tab" onclick="switchTab('target', this)">
+    TARGET CGPA
+  </button>
+</div>
+
+<!-- TAB 1: GP CALCULATOR -->
+<div id="tab-gp" class="calc__tab-content calc__tab-content--active">
+  <div class="calc__card">
+    <div class="calc__card--title">Semester GP Calculator</div>
+    <div class="calc__card-sub">
+      Enter your courses to calculate your GPA for the semester
+    </div>
+
+    <div class="calc__table-header">
+      <span>Course Name</span>
+      <span>Credit Units</span>
+      <span>Score (/100)</span>
+      <span>Grade</span>
+      <span>Points</span>
+      <span></span>
+    </div>
+
+    <div id="course-rows"></div>
+
+    <button class="calc__add-btn" onclick="addCourseRow()">+ Add Course</button>
+    <button class="calc__btn" onclick="calculateGP()">CALCULATE GPA</button>
+
+    <div class="calc__result" id="gp-result" style="display:none;">
+      <div class="calc__result-item">
+        <div class="calc__result-label">TOTAL UNITS</div>
+        <div class="calc__result-value" id="total-units">0</div>
+      </div>
+      <div class="calc__result-item">
+        <div class="calc__result-label">TOTAL POINTS</div>
+        <div class="calc__result-value" id="total-points">0</div>
+      </div>
+      <div class="calc__result-item">
+        <div class="calc__result-label">GPA</div>
+        <div class="calc__result-value" id="gpa-value">0.00</div>
+      </div>
+      <div class="calc__result-item">
+        <div class="calc__result-label">CLASS</div>
+        <div class="calc__result-value" id="gpa-class">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: TARGET CGPA CALCULATOR -->
+<div id="tab-target" class="calc__tab-content">
+  <div class="calc__card">
+    <div class="calc__card--title">Target CGPA Calculator</div>
+    <div class="calc__card-sub">
+      Find out what GP you need to achieve your target class
+    </div>
+
+    <div class="calc__form">
+      <div class="calc__field">
+        <label class="calc__label">Current CGPA</label>
+        <input type="number" class="calc__input" id="current-cgpa"
+       min="0" max="5" step="0.01"
+       value="{{ current_cgpa }}" placeholder="e.g. 3.50"
+       style="-webkit-appearance:none;-moz-appearance:textfield;">
+      </div>
+      <div class="calc__field">
+        <label class="calc__label">Total Credits Completed</label>
+        <input type="number" class="calc__input" id="total-credits"
+            min="0" value="{{ total_units }}" placeholder="e.g. 120"
+            style="-webkit-appearance:none;-moz-appearance:textfield;">
+      </div>
+      <div class="calc__field">
+        <label class="calc__label">Target Class</label>
+        <select class="calc__input calc__select" id="target-class">
+          <option value="4.50">First Class (≥ 4.50)</option>
+          <option value="3.50">Second Class Upper (≥ 3.50)</option>
+          <option value="2.40">Second Class Lower (≥ 2.40)</option>
+          <option value="1.50">Third Class (≥ 1.50)</option>
+        </select>
+      </div>
+      <div class="calc__field">
+        <label class="calc__label">Remaining Semesters</label>
+        <div class="calc__number-input-standalone">
+          <button type="button" class="calc__number-btn"
+                  onclick="changeSemesters(-1)">−</button>
+          <input type="number" id="remaining-semesters"
+                 min="1" max="10" value="1" readonly>
+          <button type="button" class="calc__number-btn"
+                  onclick="changeSemesters(1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc__add-btn" onclick="generateSemesterFields()">
+      Generate Semester Fields
+    </button>
+
+    <div id="semester-fields"></div>
+
+    <button class="calc__btn" onclick="calculateTarget()">CALCULATE TARGET</button>
+
+    <div class="calc__target-result" id="target-result" style="display:none;">
+      <div class="calc__target-item">
+        <span class="calc__target-label">Target Class</span>
+        <span class="calc__target-value" id="result-target-class">—</span>
+      </div>
+      <div class="calc__target-item">
+        <span class="calc__target-label">GP Required Per Semester</span>
+        <span class="calc__target-value" id="result-gp-required">—</span>
+      </div>
+      <div class="calc__target-item">
+        <span class="calc__target-label">Best Possible CGPA</span>
+        <span class="calc__target-value" id="result-best-cgpa">—</span>
+      </div>
+      <div class="calc__target-item">
+        <span class="calc__target-label">Best Possible Class</span>
+        <span class="calc__target-value" id="result-best-class">—</span>
+      </div>
+      <div id="result-message"></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+{% endblock %}

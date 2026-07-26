@@ -1,0 +1,97 @@
+{% extends 'dept_admin/base.html' %}
+
+{% block title %}Courses — SARMVIA{% endblock %}
+{% block page_title %}Courses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__title">{{ dept.name }} Courses</div>
+  <a href="{{ url_for('dept_admin.add_course') }}" class="btn btn--gold">+ Add Course</a>
+</div>
+
+<!-- SEARCH BAR -->
+<form method="GET" action="{{ url_for('dept_admin.courses') }}" style="margin-bottom:20px;">
+  <div style="display:flex;gap:10px;">
+    <input type="text" name="search" value="{{ search }}"
+           placeholder="Search by course code or title..."
+           style="flex:1;background:#1a1a1a;border:1px solid #2a2a2a;
+                  border-radius:6px;padding:10px 16px;color:#fff;
+                  font-size:13px;outline:none;font-family:inherit;"
+           onfocus="this.style.borderColor='#c9a84c'"
+           onblur="this.style.borderColor='#2a2a2a'">
+    <button type="submit" class="btn btn--gold">Search</button>
+    {% if search %}
+    <a href="{{ url_for('dept_admin.courses') }}" class="btn btn--outline">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="section-card">
+  <div class="section-card__title">
+    Course List
+    {% if search %}
+      <span class="badge badge--gold" style="margin-left:8px;">
+        {{ courses|length }} result(s) for "{{ search }}"
+      </span>
+    {% endif %}
+  </div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Semester</th>
+          <th>Credits</th><th>Lecturers</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <td><span class="badge badge--gold">{{ course.code }}</span></td>
+          <td>{{ course.title }}</td>
+          <td>{{ course.level }}L</td>
+          <td>{{ course.semester }}</td>
+          <td>{{ course.credit_load }}</td>
+          <td>
+            {% if course.lecturers %}
+              {% for l in course.lecturers %}
+                {{ l.full_name }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            {% else %}
+              <span style="color:var(--danger);">Unassigned</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if course.is_active %}badge--success{% else %}badge--danger{% endif %}">
+              {{ 'Active' if course.is_active else 'Inactive' }}
+            </span>
+          </td>
+          <td style="display:flex;gap:8px;">
+            <a href="{{ url_for('dept_admin.edit_course', course_id=course.id) }}"
+               class="btn btn--outline btn--sm">Edit</a>
+            <a href="{{ url_for('dept_admin.toggle_course', course_id=course.id) }}"
+               class="btn btn--sm {% if course.is_active %}btn--danger{% else %}btn--outline{% endif %}"
+               onclick="return confirm('Are you sure?')">
+              {{ 'Deactivate' if course.is_active else 'Activate' }}
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="empty-state__icon">📚</div>
+              <div class="empty-state__text">
+                {% if search %}No courses found for "{{ search }}"
+                {% else %}No courses yet{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

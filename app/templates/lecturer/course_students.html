@@ -1,0 +1,107 @@
+{% extends 'lecturer/base.html' %}
+
+{% block title %}{{ course.code }} Students — SARMVIA{% endblock %}
+{% block page_title %}{{ course.code }} Students{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__title">{{ course.title }}</div>
+    {% set ungraded_count = student_data | selectattr('result', 'none') | list | length +
+   student_data | selectattr('result.is_graded', 'equalto', false) | list | length %}
+
+   {% if ungraded_count > 0 %}
+   <div class="section-card" style="border-color:rgba(255,68,68,0.4);margin-bottom:20px;">
+    <div class="section-card__title" style="color:var(--danger);">
+    ⚠ {{ ungraded_count }} Student(s) Not Yet Graded
+    </div>
+    <div class="section-card__underline" style="background:linear-gradient(to right, var(--danger), transparent);"></div>
+    <p style="color:var(--muted);font-size:13px;">
+    Please grade all students before the semester closes.
+    </p>
+  </div>
+{% endif %}
+    <p style="color:var(--muted);font-size:12px;margin-top:4px;">
+      {{ course.level }}L &nbsp;|&nbsp; {{ course.semester }} Semester &nbsp;|&nbsp;
+      {{ course.credit_load }} unit(s) &nbsp;|&nbsp;
+      {{ current_semester.name }} Semester
+    </p>
+  </div>
+  <a href="{{ url_for('lecturer.courses') }}" class="btn btn--outline">← Back</a>
+</div>
+
+<div class="section-card">
+  <div class="section-card__title">Registered Students</div>
+  <div class="section-card__underline"></div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Matric No.</th><th>Level</th>
+          <th>CA</th><th>Exam</th><th>Total</th><th>Grade</th>
+          <th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in student_data %}
+        <tr>
+          <td>{{ item.student.full_name }}</td>
+          <td><span class="badge badge--muted">{{ item.student.matric_number }}</span></td>
+          <td>{{ item.student.level }}L</td>
+          {% if item.result and item.result.is_graded %}
+            <td>{{ item.result.ca_score }}</td>
+            <td>{{ item.result.exam_score }}</td>
+            <td>{{ item.result.total_score }}</td>
+            <td>
+              <span class="badge
+                {% if item.result.grade == 'A' %}badge--success
+                {% elif item.result.grade in ['B', 'C'] %}badge--gold
+                {% else %}badge--danger{% endif %}">
+                {{ item.result.grade }}
+              </span>
+            </td>
+            <td>
+              {% if item.result.approval_status == 'super_approved' %}
+                <span class="badge badge--success">Approved</span>
+              {% elif item.result.approval_status == 'dept_approved' %}
+                <span class="badge badge--gold">Dept Approved</span>
+              {% else %}
+                <span class="badge badge--muted">Pending</span>
+              {% endif %}
+            </td>
+          {% else %}
+            <td>—</td><td>—</td><td>—</td><td>—</td>
+            <td>
+              <span class="badge badge--danger" style="animation: pulse 2s infinite;">
+                ⚠ Not Graded
+              </span>
+            </td>
+          {% endif %}
+          <td>
+            {% if not item.result or item.result.approval_status == 'pending' %}
+              <a href="{{ url_for('lecturer.grade_student',
+                         course_id=course.id, student_id=item.student.id) }}"
+                 class="btn btn--outline btn--sm">
+                {{ 'Edit Grade' if item.result and item.result.is_graded else 'Grade' }}
+              </a>
+            {% else %}
+              <span style="color:var(--muted);font-size:12px;">Locked</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <div class="empty-state__icon">🎓</div>
+              <div class="empty-state__text">No students registered for this course</div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

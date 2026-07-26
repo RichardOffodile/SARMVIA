@@ -1,0 +1,150 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Register Courses — SARMVIA{% endblock %}
+{% block page_title %}Course Registration{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat__card stat__card--alert">
+    <div class="stat__label">Credits Used</div>
+    <div class="stat__value stat__value--gold">
+      {{ total_registered_credits }}<span style="font-size:16px;color:var(--muted);">/24</span>
+    </div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Credits Remaining</div>
+    <div class="stat__value">{{ 24 - total_registered_credits }}</div>
+  </div>
+  <div class="stat__card">
+    <div class="stat__label">Semester</div>
+    <div class="stat__value stat__value--gold" style="font-size:18px;margin-top:8px;">
+      {{ current_semester.name }}
+    </div>
+  </div>
+</div>
+
+{% if registered_ids %}
+<div class="section-card">
+  <div class="section-card__title">✅ Already Registered</div>
+  <div class="section-card__underline"></div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Title</th><th>Level</th><th>Credits</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in available_courses %}
+          {% if course.id in registered_ids %}
+          <tr>
+            <td><span class="badge badge--gold">{{ course.code }}</span></td>
+            <td>{{ course.title }}</td>
+            <td>{{ course.level }}L</td>
+            <td>{{ course.credit_load }}</td>
+            <td>
+              <a href="{{ url_for('student.drop_course', course_id=course.id) }}"
+                 class="btn btn--danger btn--sm"
+                 onclick="return confirm('Drop {{ course.code }}?')">Drop</a>
+            </td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-card">
+  <div class="section-card__title">Available Courses</div>
+  <div class="section-card__underline"></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:15px;">
+    Showing courses for {{ current_user.level }}L and below —
+    {{ current_semester.name }} Semester only.
+    Maximum 24 credit units per semester.
+  </p>
+
+  <form method="POST">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Select</th><th>Code</th><th>Title</th>
+            <th>Level</th><th>Credits</th><th>Lecturer(s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set has_available = false %}
+          {% for course in available_courses %}
+            {% if course.id not in registered_ids %}
+            {% set has_available = true %}
+            <tr>
+              <td>
+                <input type="checkbox" name="course_ids"
+                       value="{{ course.id }}"
+                       data-credits="{{ course.credit_load }}">
+              </td>
+              <td><span class="badge badge--gold">{{ course.code }}</span></td>
+              <td>{{ course.title }}</td>
+              <td>{{ course.level }}L</td>
+              <td>{{ course.credit_load }}</td>
+              <td style="color:var(--muted);">
+                {% for l in course.lecturers %}
+                  {{ l.full_name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+          {% if not has_available %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-state__icon">📚</div>
+                <div class="empty-state__text">No available courses to register</div>
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;
+                align-items:center;margin-top:15px;flex-wrap:wrap;gap:10px;">
+      <p style="color:var(--muted);font-size:12px;">
+        Selected credits: <strong style="color:var(--gold);" id="selected-credits">0</strong>
+        &nbsp;|&nbsp; Total after registration:
+        <strong style="color:var(--gold);" id="total-after">{{ total_registered_credits }}</strong>/24
+      </p>
+      <button type="submit" class="btn btn--gold">Register Selected Courses</button>
+    </div>
+  </form>
+</div>
+
+{% block extra_js %}
+<script>
+  const checkboxes = document.querySelectorAll('input[name="course_ids"]');
+  const selectedEl = document.getElementById('selected-credits');
+  const totalEl    = document.getElementById('total-after');
+  const base       = {{ total_registered_credits }};
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      let selected = 0;
+      checkboxes.forEach(c => {
+        if (c.checked) selected += parseInt(c.dataset.credits);
+      });
+      selectedEl.textContent = selected;
+      totalEl.textContent    = base + selected;
+      if (base + selected > 24) {
+        totalEl.style.color = 'var(--danger)';
+      } else {
+        totalEl.style.color = 'var(--gold)';
+      }
+    });
+  });
+</script>
+{% endblock %}
+{% endblock %}
