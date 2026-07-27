@@ -1,26 +1,16 @@
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-fallback-key')
 
-    # Get DATABASE_URL and fix driver prefix if needed
-    _db_url = os.environ.get('DATABASE_URL', '')
-    if _db_url:
-        if _db_url.startswith('mysql://'):
-            _db_url = _db_url.replace('mysql://', 'mysql+pymysql://', 1)
-        SQLALCHEMY_DATABASE_URI = _db_url
-    else:
-        # Fallback to individual variables
-        _host = os.environ.get('MYSQLHOST', 'localhost')
-        _user = os.environ.get('MYSQLUSER', 'root')
-        _pass = os.environ.get('MYSQLPASSWORD', '')
-        _port = os.environ.get('MYSQLPORT', '3306')
-        _db   = os.environ.get('MYSQLDATABASE', 'sarmvia_db')
-        SQLALCHEMY_DATABASE_URI = f'mysql+pymysql://{_user}:{_pass}@{_host}:{_port}/{_db}'
-
+    # Get database URL directly from environment
+    _url = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:@localhost/sarmvia_db')
+    
+    # Fix Railway's mysql:// prefix
+    if _url.startswith('mysql://'):
+        _url = 'mysql+pymysql://' + _url[8:]
+    
+    SQLALCHEMY_DATABASE_URI = _url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 
