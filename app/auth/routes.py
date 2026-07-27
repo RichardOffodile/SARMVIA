@@ -112,4 +112,4 @@ def init_db():
 def debug_env():
     import os
     mysql_url = os.environ.get('RAILWAY_SERVICE_MYSQL_URL', 'NOT FOUND')
-    return f'RAILWAY_SERVICE_MYSQL_URL: {mysql_url}', 200
+    return f'Full URL: {repr(mysql_url)}', 200
