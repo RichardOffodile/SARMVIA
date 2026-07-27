@@ -1,3 +1,15 @@
+import os
+from dotenv import load_dotenv
+
+# Force load environment variables
+load_dotenv()
+
+# Override with Railway MySQL URL if available
+database_url = os.environ.get('DATABASE_URL', '')
+if database_url and not database_url.startswith('mysql+pymysql'):
+    database_url = database_url.replace('mysql://', 'mysql+pymysql://')
+    os.environ['DATABASE_URL'] = database_url
+
 from app import create_app
 from app.extensions import db, bcrypt
 from app.models.user import User
@@ -7,7 +19,6 @@ app = create_app()
 with app.app_context():
     db.create_all()
 
-    # Check if super admin already exists
     existing = User.query.filter_by(role='super_admin').first()
     if existing:
         print("Super admin already exists.")
@@ -25,11 +36,7 @@ with app.app_context():
         print("Email: admin@sarmvia.com")
         print("Password: Admin@1234")
 
-# To create additional super admins, run:
-# python create_admin.py --email "newemail@example.com" --name "New Admin" --password "NewPassword123"
-
 import sys
-
 if len(sys.argv) > 1:
     import argparse
     parser = argparse.ArgumentParser()

@@ -6,30 +6,27 @@ load_dotenv()
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-fallback-key')
 
-    # Build DATABASE_URL from Railway MySQL variables if available
-    MYSQL_HOST     = os.environ.get('MYSQLHOST', 'localhost')
-    MYSQL_USER     = os.environ.get('MYSQLUSER', 'root')
-    MYSQL_PASSWORD = os.environ.get('MYSQLPASSWORD', '')
-    MYSQL_PORT     = os.environ.get('MYSQLPORT', '3306')
-    MYSQL_DATABASE = os.environ.get('MYSQLDATABASE', 'sarmvia_db')
-
-    # Use DATABASE_URL if set, otherwise build from Railway MySQL variables
-    DATABASE_URL = os.environ.get('DATABASE_URL')
-    if DATABASE_URL:
-        SQLALCHEMY_DATABASE_URI = DATABASE_URL
+    # Get DATABASE_URL and fix driver prefix if needed
+    _db_url = os.environ.get('DATABASE_URL', '')
+    if _db_url:
+        if _db_url.startswith('mysql://'):
+            _db_url = _db_url.replace('mysql://', 'mysql+pymysql://', 1)
+        SQLALCHEMY_DATABASE_URI = _db_url
     else:
-        SQLALCHEMY_DATABASE_URI = (
-            f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}'
-            f'@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}'
-        )
+        # Fallback to individual variables
+        _host = os.environ.get('MYSQLHOST', 'localhost')
+        _user = os.environ.get('MYSQLUSER', 'root')
+        _pass = os.environ.get('MYSQLPASSWORD', '')
+        _port = os.environ.get('MYSQLPORT', '3306')
+        _db   = os.environ.get('MYSQLDATABASE', 'sarmvia_db')
+        SQLALCHEMY_DATABASE_URI = f'mysql+pymysql://{_user}:{_pass}@{_host}:{_port}/{_db}'
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 
-    # Mail config
-    MAIL_SERVER   = 'smtp.gmail.com'
-    MAIL_PORT     = 587
-    MAIL_USE_TLS  = True
-    MAIL_USERNAME = os.environ.get('MAIL_USERNAME', '')
-    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
+    MAIL_SERVER         = 'smtp.gmail.com'
+    MAIL_PORT           = 587
+    MAIL_USE_TLS        = True
+    MAIL_USERNAME       = os.environ.get('MAIL_USERNAME', '')
+    MAIL_PASSWORD       = os.environ.get('MAIL_PASSWORD', '')
     MAIL_DEFAULT_SENDER = os.environ.get('MAIL_USERNAME', '')
