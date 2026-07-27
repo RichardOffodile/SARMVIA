@@ -106,3 +106,12 @@ def init_db():
         return 'Success! Tables created and super admin created. Email: admin@sarmvia.com Password: Admin@1234', 200
     except Exception as e:
         return f'Error: {str(e)}', 500
+
+@auth.route('/debug-env')
+def debug_env():
+    import os
+    db_url = os.environ.get('DATABASE_URL', 'NOT FOUND')
+    # Hide password for security
+    if 'railway.internal' in db_url:
+        return f'DATABASE_URL found: {db_url[:20]}...railway.internal (correct)', 200
+    return f'DATABASE_URL value: {db_url}', 200
