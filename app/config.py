@@ -3,13 +3,19 @@ import os
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-fallback-key')
 
-    # Get database URL directly from environment
-    _url = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:@localhost/sarmvia_db')
+    _url = os.environ.get('DATABASE_URL', '')
     
-    # Fix Railway's mysql:// prefix
+    if not _url:
+        _host = os.environ.get('MYSQLHOST', 'localhost')
+        _user = os.environ.get('MYSQLUSER', 'root')
+        _pass = os.environ.get('MYSQLPASSWORD', '')
+        _port = os.environ.get('MYSQLPORT', '3306')
+        _db   = os.environ.get('MYSQLDATABASE', 'sarmvia_db')
+        _url  = f'mysql+pymysql://{_user}:{_pass}@{_host}:{_port}/{_db}'
+    
     if _url.startswith('mysql://'):
         _url = 'mysql+pymysql://' + _url[8:]
-    
+
     SQLALCHEMY_DATABASE_URI = _url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
