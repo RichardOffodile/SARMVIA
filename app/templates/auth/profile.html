@@ -92,23 +92,30 @@
               text-transform:uppercase;margin-bottom:15px;">Your Access Code</p>
 
     <div style="display:flex;align-items:center;justify-content:center;gap:15px;">
-      <p id="access-code-display"
-         style="color:var(--gold);font-size:28px;font-weight:700;
-                letter-spacing:4px;font-family:monospace;">
-        ••••••••••••
-      </p>
-      <button onclick="toggleCredential('access-code-display', '{{ current_user.access_code }}', this)"
-        style="background:none;border:none;color:var(--muted);cursor:pointer;
-               padding:4px;transition:all 0.2s;display:flex;align-items:center;"
-        title="Show/Hide Access Code">
-  <svg id="eye-access" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
-       viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
-       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-    <circle cx="12" cy="12" r="3"/>
-  </svg>
-</button>
-    </div>
+  <p id="access-code-display"
+     style="color:var(--gold);font-size:28px;font-weight:700;
+            letter-spacing:4px;font-family:monospace;">
+    ••••••••••••
+  </p>
+  <button onclick="toggleCredential('access-code-display', '{{ current_user.access_code }}', this)"
+          style="background:none;border:none;color:var(--muted);cursor:pointer;
+                 padding:4px;transition:all 0.2s;display:flex;align-items:center;"
+          title="Show/Hide Access Code">
+    <svg id="eye-access" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+         viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+  <button onclick="copyCredential('{{ current_user.access_code }}', this)"
+          style="background:none;border:1px solid var(--border);border-radius:6px;
+                 padding:6px 12px;color:var(--muted);cursor:pointer;
+                 font-size:11px;letter-spacing:1px;text-transform:uppercase;
+                 transition:all 0.2s;font-family:inherit;">
+    Copy
+  </button>
+</div>
 
     <p style="color:var(--muted);font-size:11px;margin-top:15px;">
       Click the eye icon to reveal your access code
@@ -131,23 +138,30 @@
               text-transform:uppercase;margin-bottom:15px;">Your Staff ID</p>
 
     <div style="display:flex;align-items:center;justify-content:center;gap:15px;">
-      <p id="staff-id-display"
-         style="color:var(--gold);font-size:28px;font-weight:700;
-                letter-spacing:4px;font-family:monospace;">
-        ••••••••••••
-      </p>
-      <button onclick="toggleCredential('staff-id-display', '{{ current_user.staff_id }}', this)"
-        style="background:none;border:none;color:var(--muted);cursor:pointer;
-               padding:4px;transition:all 0.2s;display:flex;align-items:center;"
-        title="Show/Hide Staff ID">
-  <svg id="eye-staff" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
-       viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
-       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-    <circle cx="12" cy="12" r="3"/>
-  </svg>
-</button>
-    </div>
+  <p id="staff-id-display"
+     style="color:var(--gold);font-size:28px;font-weight:700;
+            letter-spacing:4px;font-family:monospace;">
+    ••••••••••••
+  </p>
+  <button onclick="toggleCredential('staff-id-display', '{{ current_user.staff_id }}', this)"
+          style="background:none;border:none;color:var(--muted);cursor:pointer;
+                 padding:4px;transition:all 0.2s;display:flex;align-items:center;"
+          title="Show/Hide Staff ID">
+    <svg id="eye-staff" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+         viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+  <button onclick="copyCredential('{{ current_user.staff_id }}', this)"
+          style="background:none;border:1px solid var(--border);border-radius:6px;
+                 padding:6px 12px;color:var(--muted);cursor:pointer;
+                 font-size:11px;letter-spacing:1px;text-transform:uppercase;
+                 transition:all 0.2s;font-family:inherit;">
+    Copy
+  </button>
+</div>
 
     <p style="color:var(--muted);font-size:11px;margin-top:15px;">
       Click the eye icon to reveal your Staff ID
@@ -174,5 +188,17 @@
       svg.style.stroke = '#c9a84c';
     }
   }
+  function copyCredential(value, btn) {
+  navigator.clipboard.writeText(value).then(() => {
+    btn.textContent = 'Copied!';
+    btn.style.borderColor = 'var(--gold)';
+    btn.style.color = 'var(--gold)';
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.style.borderColor = 'var(--border)';
+      btn.style.color = 'var(--muted)';
+    }, 2000);
+  });
+}
 </script>
 {% endblock %}

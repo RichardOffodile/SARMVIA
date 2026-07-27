@@ -247,13 +247,27 @@
         </div>
 
         <div class="form-group">
-          <label id="credential-label">Password / Staff ID / Access Code</label>
-          <input type="text" name="credential" id="credential-input"
-                 placeholder="Enter your credential" required>
-          <div class="credential-hint" id="credential-hint">
-            Select your role above
-          </div>
-        </div>
+  <label id="credential-label">Password / Staff ID / Access Code</label>
+  <div style="position:relative;">
+    <input type="text" name="credential" id="credential-input"
+           placeholder="Enter your credential" required
+           style="padding-right:45px;">
+    <button type="button" onclick="toggleLoginCredential()"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
+                   background:none;border:none;cursor:pointer;padding:4px;
+                   display:flex;align-items:center;">
+      <svg id="login-eye" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+           viewBox="0 0 24 24" fill="none" stroke="#c9a84c"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </div>
+  <div class="credential-hint" id="credential-hint">
+    Select your role above
+  </div>
+</div>
 
         <button type="submit" class="btn-login">Sign In</button>
       </form>
@@ -273,19 +287,37 @@
     };
 
     function setRole(role) {
-      // Update button styles
-      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('role-btn--active'));
-      document.getElementById('btn-' + role).classList.add('role-btn--active');
+  document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('role-btn--active'));
+  document.getElementById('btn-' + role).classList.add('role-btn--active');
 
-      // Update input
-      const config = roles[role];
-      document.getElementById('credential-label').textContent    = config.label;
-      document.getElementById('credential-input').placeholder    = config.placeholder;
-      document.getElementById('credential-hint').textContent     = config.hint;
+  const config = roles[role];
+  document.getElementById('credential-label').textContent    = config.label;
+  document.getElementById('credential-input').placeholder    = config.placeholder;
+  document.getElementById('credential-hint').textContent     = config.hint;
 
-      // Toggle password masking
-      document.getElementById('credential-input').type = role === 'admin' ? 'password' : 'text';
-    }
+  const input = document.getElementById('credential-input');
+  input.type = role === 'admin' ? 'password' : 'text';
+  input.dataset.hidden = 'false';
+  input.dataset.originalType = input.type;
+}
+
+    function toggleLoginCredential() {
+  const input = document.getElementById('credential-input');
+  const svg   = document.getElementById('login-eye');
+  const isHidden = input.type === 'password' || input.type === 'text' && input.dataset.hidden === 'true';
+
+  if (input.dataset.hidden === 'true') {
+    input.dataset.hidden = 'false';
+    svg.style.stroke = '#c9a84c';
+    // restore original type
+    input.type = input.dataset.originalType || 'text';
+  } else {
+    input.dataset.hidden = 'true';
+    input.dataset.originalType = input.type;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    svg.style.stroke = '#ffffff';
+  }
+}
 
     // Set default
     setRole('student');

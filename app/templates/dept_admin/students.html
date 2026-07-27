@@ -57,10 +57,15 @@
               {{ 'Active' if student.is_active else 'Inactive' }}
             </span>
           </td>
-          <td>
-            <a href="{{ url_for('dept_admin.edit_student', student_id=student.id) }}"
-               class="btn btn--outline btn--sm">Edit</a>
-          </td>
+         <td style="display:flex;gap:8px;">
+  <a href="{{ url_for('dept_admin.edit_student', student_id=student.id) }}"
+     class="btn btn--outline btn--sm">Edit</a>
+  <a href="{{ url_for('dept_admin.toggle_student', student_id=student.id) }}"
+     class="btn btn--sm {% if student.is_active %}btn--danger{% else %}btn--outline{% endif %}"
+     onclick="return confirm('Are you sure?')">
+    {{ 'Deactivate' if student.is_active else 'Activate' }}
+  </a>
+</td>
         </tr>
         {% else %}
         <tr>

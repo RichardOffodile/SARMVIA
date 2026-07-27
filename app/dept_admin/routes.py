@@ -158,6 +158,23 @@ def edit_student(student_id):
 
     return render_template('dept_admin/edit_student.html', student=student, dept=dept)
 
+@dept_admin.route('/students/toggle/<int:student_id>')
+@login_required
+@role_required('dept_admin')
+def toggle_student(student_id):
+    student = User.query.get_or_404(student_id)
+    dept    = Department.query.get(current_user.department_id)
+
+    if student.department_id != dept.id:
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dept_admin.students'))
+
+    student.is_active = not student.is_active
+    db.session.commit()
+    status = 'activated' if student.is_active else 'deactivated'
+    flash(f'{student.full_name} has been {status}.', 'success')
+    return redirect(url_for('dept_admin.students'))
+
 
 # ─── COURSE MANAGEMENT ───────────────────────────────────────
 @dept_admin.route('/courses')

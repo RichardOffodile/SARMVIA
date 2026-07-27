@@ -119,7 +119,7 @@ def edit_department(dept_id):
 def users():
     role   = request.args.get('role', 'all')
     search = request.args.get('search', '').strip()
-    query  = User.query.filter(User.role != 'super_admin')
+    query  = User.query.filter(User.role.in_(['dept_admin', 'lecturer']))
 
     if role != 'all':
         query = query.filter_by(role=role)
