@@ -82,3 +82,27 @@ def profile():
     }.get(current_user.role, 'admin/base.html')
 
     return render_template('auth/profile.html', base_template=base_template)
+@auth.route('/init-db')
+def init_db():
+    from app.extensions import db, bcrypt
+    from app.models.user import User
+
+    try:
+        db.create_all()
+
+        existing = User.query.filter_by(role='super_admin').first()
+        if existing:
+            return 'Already initialized. Super admin exists.', 200
+
+        hashed_pw = bcrypt.generate_password_hash('Admin@1234').decode('utf-8')
+        admin = User(
+            full_name='Super Admin',
+            email='admin@sarmvia.com',
+            password=hashed_pw,
+            role='super_admin'
+        )
+        db.session.add(admin)
+        db.session.commit()
+        return 'Success! Tables created and super admin created. Email: admin@sarmvia.com Password: Admin@1234', 200
+    except Exception as e:
+        return f'Error: {str(e)}', 500
