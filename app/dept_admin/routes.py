@@ -123,7 +123,7 @@ def add_student():
             send_student_credentials(email, full_name, access_code)
             flash(f'Student {full_name} added. Access code sent to {email}.', 'success')
         except Exception as e:
-            flash(f'Student created but email failed: {str(e)}', 'warning')
+            flash(f'Student {full_name} created successfully. Email notification failed: {str(e)}', 'warning')
 
         return redirect(url_for('dept_admin.students'))
 

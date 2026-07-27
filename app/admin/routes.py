@@ -185,7 +185,7 @@ def add_user():
             send_staff_credentials(email, full_name, role, staff_id)
             flash(f'User {full_name} created. Staff ID sent to {email}.', 'success')
         except Exception as e:
-            flash(f'User created but email failed: {str(e)}', 'warning')
+            flash(f'User {full_name} created successfully. Email notification failed: {str(e)}', 'warning')
 
         return redirect(url_for('admin.users'))
 
