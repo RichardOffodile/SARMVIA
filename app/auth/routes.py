@@ -82,6 +82,7 @@ def profile():
     }.get(current_user.role, 'admin/base.html')
 
     return render_template('auth/profile.html', base_template=base_template)
+
 @auth.route('/init-db')
 def init_db():
     from app.extensions import db, bcrypt
@@ -110,8 +111,10 @@ def init_db():
 @auth.route('/debug-env')
 def debug_env():
     import os
-    db_url = os.environ.get('DATABASE_URL', 'NOT FOUND')
-    # Hide password for security
-    if 'railway.internal' in db_url:
-        return f'DATABASE_URL found: {db_url[:20]}...railway.internal (correct)', 200
-    return f'DATABASE_URL value: {db_url}', 200
+    results = {
+        'DATABASE_URL': os.environ.get('DATABASE_URL', 'NOT FOUND'),
+        'MYSQLHOST': os.environ.get('MYSQLHOST', 'NOT FOUND'),
+        'SECRET_KEY': os.environ.get('SECRET_KEY', 'NOT FOUND'),
+        'all_vars': [k for k in os.environ.keys()]
+    }
+    return str(results), 200
