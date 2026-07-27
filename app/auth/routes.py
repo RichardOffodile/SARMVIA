@@ -111,10 +111,5 @@ def init_db():
 @auth.route('/debug-env')
 def debug_env():
     import os
-    results = {
-        'DATABASE_URL': os.environ.get('DATABASE_URL', 'NOT FOUND'),
-        'MYSQLHOST': os.environ.get('MYSQLHOST', 'NOT FOUND'),
-        'SECRET_KEY': os.environ.get('SECRET_KEY', 'NOT FOUND'),
-        'all_vars': [k for k in os.environ.keys()]
-    }
-    return str(results), 200
+    mysql_url = os.environ.get('RAILWAY_SERVICE_MYSQL_URL', 'NOT FOUND')
+    return f'RAILWAY_SERVICE_MYSQL_URL: {mysql_url}', 200
