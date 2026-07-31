@@ -288,11 +288,10 @@ def semester_qr(semester_id):
         return redirect(url_for('student.results'))
 
     # Generate verification URL
-    verify_url = url_for('student.verify_semester',
-        matric=current_user.matric_number,
-        semester_id=semester_id,
-        _external=True
-    )
+    import os
+    base_url = os.environ.get('RAILWAY_PUBLIC_DOMAIN', request.host)
+    scheme   = 'https' if 'railway.app' in base_url else request.scheme
+    verify_url = f"{scheme}://{base_url}/student/verify/semester/{current_user.matric_number}/{semester_id}"
 
     # Generate QR code
     qr = qrcode.QRCode(box_size=8, border=4)
@@ -327,10 +326,10 @@ def transcript_qr():
         flash('No approved results found.', 'warning')
         return redirect(url_for('student.transcript'))
 
-    verify_url = url_for('student.verify_transcript',
-        matric=current_user.matric_number,
-        _external=True
-    )
+    import os
+    base_url = os.environ.get('RAILWAY_PUBLIC_DOMAIN', request.host)
+    scheme   = 'https' if 'railway.app' in base_url else request.scheme
+    verify_url = f"{scheme}://{base_url}/student/verify/transcript/{current_user.matric_number}"
 
     qr = qrcode.QRCode(box_size=8, border=4)
     qr.add_data(verify_url)

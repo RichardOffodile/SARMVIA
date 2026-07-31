@@ -28,3 +28,5 @@ class Config:
     MAIL_PASSWORD       = os.environ.get('MAIL_PASSWORD', '')
     MAIL_DEFAULT_SENDER = os.environ.get('MAIL_USERNAME', '')
     MAIL_SUPPRESS_SEND  = False
+    SERVER_NAME = os.environ.get('RAILWAY_PUBLIC_DOMAIN', None)
+    PREFERRED_URL_SCHEME = 'https'
